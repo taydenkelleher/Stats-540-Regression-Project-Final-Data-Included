@@ -1,0 +1,80 @@
+---
+title: "In-Class Presentation"
+author: "T. A. Kelleher, D. W. Havens, and D. Roth"
+format:
+  revealjs:
+    incremental: true  
+editor: visual
+---
+
+# The Big Picture
+
+## Predicting Median Income
+
+Our goal is to, based on information about your undergraduate institution, predict the likely median income of an individual.
+
+Some potential issues are directly apparent:
+
+- Knowing where you went to school doesn't determine your major (which directly impacts your income more than institution).
+
+- Median income is inherently skewed data, as high earners will draw out the tail.
+
+- Data-sets of this nature tend to have a high volume of data, making variable selection a chore.
+
+## Department of Education Data
+
+Our data-set is pulled from the US Department of Education. This contains TODO total variables.
+
+To get an idea of how expansive this data-set is, here are some sample variables:
+
+- In-state and Out-of-state tuition rates.
+
+- Type of institution (public, private non-profit, and private for-profit).
+
+- Percentages of students in most major ethnicities.
+
+- Student death rate within 4 years of graduation.
+
+# Building a Model
+
+## Variable Selection
+
+Our first major hurdle was variable selection, due to the high volume of variables in the model. We TODO.
+
+## Model Candidates
+
+TODO
+
+## First Model - The Full Model
+
+TODO
+
+## Second Model - A Reduced Model
+
+TODO
+
+## Third Model - A Parsimonious Model
+
+TODO
+
+## Model Diagnostics
+
+TODO
+
+## Final Model Selection
+
+TODO
+
+# The Final Model
+
+## The Model Itself
+
+TODO
+
+## Box-Cox Transformation
+
+TODO
+
+## Model Diagnostics
+
+TODO
