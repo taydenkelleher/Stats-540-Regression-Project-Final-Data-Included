@@ -6,8 +6,8 @@
 <script src="Presentation_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="Presentation_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="Presentation_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="Presentation_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.38">
+<link href="Presentation_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="T. A. Kelleher, D. W. Havens, and D. Roth">
   <title>In-Class Presentation</title>
@@ -183,6 +183,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <section id="variable-selection" class="slide level2">
 <h2>Variable Selection</h2>
 <p>Our first major hurdle was variable selection, due to the high volume of variables in the model. We selected <span class="math inline">\(48\)</span> target variables which we felt had the highest effect on median income. In this process, we also attempted to remove highly correlated variables, although some correlation doubtless got through to our final variables.</p>
+<p>We omit variable names and labels here, and cover them when we discuss our final model. This is because our final model will have fewer variables, and thus will allow us to go into more detail about each variable.</p>
 </section>
 <section id="model-candidates" class="slide level2">
 <h2>Model Candidates</h2>
@@ -194,19 +195,21 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="first-model---the-full-model" class="slide level2">
 <h2>First Model - The Full Model</h2>
-<p>Our first model was a model consisting of all degree one and two terms from our selected <span class="math inline">\(48\)</span> variables, <span class="math inline">\(X_i\)</span>:</p>
+<p>Our first model was consists of all degree one and two terms from our selected <span class="math inline">\(48\)</span> variables, <span class="math inline">\(X_i\)</span>:</p>
 <p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i + \sum_{i,j = 1}^{48} \beta_{i,j} X_i X_j.\]</span></p>
 <p>The goal is to use this as a base-line for what we can expect of our models. We doubted that this would make it to final model selection, but wanted to see how it performed regardless.</p>
 </section>
 <section id="second-model---a-reduced-model" class="slide level2">
 <h2>Second Model - A Reduced Model</h2>
-<p>TODO</p>
+<p>Our second model is based on selecting only the most influential of our <span class="math inline">\(48\)</span> variables, giving us a selection of <span class="math inline">\(19\)</span> variables. We re-index here, to make them correspond with the actual variables, and will do so in the future as well.</p>
+<p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6\]</span></p>
+<p><span class="math display">\[+ \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}.\]</span></p>
 </section>
 <section id="third-model---a-parsimonious-model" class="slide level2">
 <h2>Third Model - A Parsimonious Model</h2>
-<p>TODO</p>
 <p>Our third and final model is based on a parsimonious approach, prioritizing clear explanations over having high explanatory power. Here, we have</p>
-<p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^7 \beta_i X_i + \beta_{1,2} X_1 X_2 + \beta_{1,3} X_1 X_3 + \beta_{2,3} X_2 X_3 + \beta_{4,5} X_4 X_5,\]</span></p>
+<p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^7 \beta_i X_i + \beta_{1,2} X_1 X_2\]</span></p>
+<p><span class="math display">\[+ \beta_{1,3} X_1 X_3 + \beta_{2,3} X_2 X_3 + \beta_{4,5} X_4 X_5\]</span></p>
 <p>where here we selected the seven variables from the most influential of our list, with each interaction term chosen carefully based on subject knowledge.</p>
 </section>
 <section id="model-diagnostics" class="slide level2">
@@ -214,7 +217,10 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <ul>
 <li class="fragment"><p>For the full model, we have an <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2051\)</span> and an AIC of <span class="math inline">\(616681.8\)</span>.</p></li>
 <li class="fragment"><p>For the reduced model, we have an <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2139\)</span> and an AIC of <span class="math inline">\(616258.9\)</span>.</p></li>
-<li class="fragment"><p>For the hand-built model, we have an <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.1153\)</span> and an AIC of <span class="math inline">\(-326418.7\)</span>.</p></li>
+<li class="fragment"><p>For the hand-built model, we have an <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.1153\)</span> and an AIC of <span class="math inline">\(-326418.7\)</span>.</p>
+<ul>
+<li class="fragment">Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable</li>
+</ul></li>
 <li class="fragment"><p>All required Box-Cox transformations, and all had other issues with underlying assumptions.</p></li>
 </ul>
 </section>
@@ -229,15 +235,45 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="the-model-itself" class="slide level2">
 <h2>The Model Itself</h2>
-<p>TODO</p>
+<p>Our final model is model 2, based on selecting only the most influential terms, with degree two interaction terms :</p>
+<p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6\]</span></p>
+<p><span class="math display">\[ + \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}. \]</span></p>
+</section>
+<section id="model-variables" class="slide level2">
+<h2>Model Variables</h2>
+<p>Our variables consist of:</p>
+<ul>
+<li class="fragment"><p>Tuition-rate (in-state)</p></li>
+<li class="fragment"><p>Four-year time to degree achievement rates</p></li>
+<li class="fragment"><p>Admission rates</p></li>
+<li class="fragment"><p>Pell Grants awarded</p></li>
+<li class="fragment"><p>Median debt</p></li>
+<li class="fragment"><p>Undergraduate Ethnicity</p></li>
+<li class="fragment"><p>And more.</p></li>
+</ul>
 </section>
 <section id="box-cox-transformation" class="slide level2">
 <h2>Box-Cox Transformation</h2>
-<p>TODO</p>
-</section>
-<section id="model-diagnostics-1" class="slide level2">
-<h2>Model Diagnostics</h2>
-<p>TODO</p>
+<p>Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.</p>
+
+<img data-src="images/clipboard-2214398827.png" class="r-stretch"></section>
+<section id="residuals-vs-fitted" class="slide level2">
+<h2>Residuals vs Fitted</h2>
+
+<img data-src="images/clipboard-1508982764.png" class="r-stretch"></section>
+<section id="qq-plot" class="slide level2">
+<h2>QQ-Plot</h2>
+
+<img data-src="images/clipboard-2408717499.png" class="r-stretch"></section>
+<section id="model-fit" class="slide level2">
+<h2>Model Fit</h2>
+<p>Examining VIF yields no particularly concerning items for multicollinearity.</p>
+<p>As previously stated, our model achieved:</p>
+<ul>
+<li class="fragment"><p>An <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2139\)</span>.</p></li>
+<li class="fragment"><p>An adjusted <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2133\)</span>.</p></li>
+<li class="fragment"><p>An AIC of <span class="math inline">\(616258.9\)</span>.</p></li>
+</ul>
 
 </section></section>
     </div>

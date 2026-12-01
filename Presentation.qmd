@@ -75,10 +75,6 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
   coord_fixed()
 ```
 
-
-
-
-
 # Building a Model
 
 ## Variable Selection
@@ -107,13 +103,17 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 Our second model is based on selecting only the most influential of our $48$ variables, giving us a selection of $19$ variables. We re-index here, to make them correspond with the actual variables, and will do so in the future as well.
 
-$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6 \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}$$
+$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6$$
+
+$$+ \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}.$$
 
 ## Third Model - A Parsimonious Model
 
 Our third and final model is based on a parsimonious approach, prioritizing clear explanations over having high explanatory power. Here, we have
 
-$$Y = \beta_0 + \sum_{i=1}^7 \beta_i X_i + \beta_{1,2} X_1 X_2 + \beta_{1,3} X_1 X_3 + \beta_{2,3} X_2 X_3 + \beta_{4,5} X_4 X_5,$$
+$$Y = \beta_0 + \sum_{i=1}^7 \beta_i X_i + \beta_{1,2} X_1 X_2$$
+
+$$+ \beta_{1,3} X_1 X_3 + \beta_{2,3} X_2 X_3 + \beta_{4,5} X_4 X_5$$
 
 where here we selected the seven variables from the most influential of our list, with each interaction term chosen carefully based on subject knowledge.
 
@@ -139,7 +139,9 @@ Based on our prioritization of $R^2$, followed by prioritization of $AIC$, we se
 
 Our final model is model 2, based on selecting only the most influential terms, with degree two interaction terms :
 
-$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6 \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}$$
+$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6$$
+
+$$ + \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}. $$
 
 ## Model Variables
 
@@ -161,15 +163,21 @@ Our variables consist of:
 
 ## Box-Cox Transformation
 
-Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.s
+Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.
 
-TODO (ADD PICTURE)
+![](images/clipboard-2214398827.png)
 
-## Model Diagnostics
+## Residuals vs Fitted
 
-TODO
+![](images/clipboard-1508982764.png)
+
+## QQ-Plot
+
+![](images/clipboard-2408717499.png)
 
 ## Model Fit
+
+Examining VIF yields no particularly concerning items for multicollinearity.
 
 As previously stated, our model achieved:
 
