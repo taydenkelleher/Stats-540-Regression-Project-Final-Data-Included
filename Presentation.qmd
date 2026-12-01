@@ -39,15 +39,23 @@ To get an idea of how expansive this data-set is, here are some sample variables
 
 ## Variable Selection
 
-Our first major hurdle was variable selection, due to the high volume of variables in the model. We TODO.
+Our first major hurdle was variable selection, due to the high volume of variables in the model. We selected $48$ target variables which we felt had the highest effect on median income. In this process, we also attempted to remove highly correlated variables, although some correlation doubtless got through to our final variables.
 
 ## Model Candidates
 
-TODO
+- A full model with all degree 2 terms (as a base-line to compare to).
+
+- A reduced model, with selected degree 1 and 2 terms based on influence.
+
+- A hand-built model, with degree 1 and 2 terms based on parsimony and subject knowledge.
 
 ## First Model - The Full Model
 
-TODO
+Our first model was a model consisting of all degree one and two terms from our selected $48$ variables, $X_i$:
+
+$$Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i + \sum_{i,j = 1}^{48} \beta_{i,j} X_i X_j.$$
+
+The goal is to use this as a base-line for what we can expect of our models. We doubted that this would make it to final model selection, but wanted to see how it performed regardless.
 
 ## Second Model - A Reduced Model
 
@@ -57,13 +65,25 @@ TODO
 
 TODO
 
+Our third and final model is based on a parsimonious approach, prioritizing clear explanations over having high explanatory power. Here, we have
+
+$$Y = \beta_0 + \sum_{i=1}^7 \beta_i X_i + \beta_{1,2} X_1 X_2 + \beta_{1,3} X_1 X_3 + \beta_{2,3} X_2 X_3 + \beta_{4,5} X_4 X_5,$$
+
+where here we selected the seven variables from the most influential of our list, with each interaction term chosen carefully based on subject knowledge.
+
 ## Model Diagnostics
 
-TODO
+- For the full model, we have an $R^2$ of $0.2051$ and an AIC of $616681.8$.
+
+- For the reduced model, we have an $R^2$ of $0.2139$ and an AIC of $616258.9$.
+
+- For the hand-built model, we have an $R^2$ of $0.1153$ and an AIC of $-326418.7$.
+
+- All required Box-Cox transformations, and all had other issues with underlying assumptions.
 
 ## Final Model Selection
 
-TODO
+Based on our prioritization of $R^2$, followed by prioritization of $AIC$, we selected the reduced model (model 2) as our final model. From here, we need to work on correcting underlying issues to make it suitable for use.
 
 # The Final Model
 
