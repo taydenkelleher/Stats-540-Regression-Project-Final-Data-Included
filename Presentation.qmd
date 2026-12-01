@@ -23,7 +23,7 @@ Some potential issues are directly apparent:
 
 ## Department of Education Data
 
-Our data-set is pulled from the US Department of Education. This contains TODO total variables.
+Our data-set is pulled from the US Department of Education. This contains 51 total variables.
 
 To get an idea of how expansive this data-set is, here are some sample variables:
 
@@ -34,6 +34,50 @@ To get an idea of how expansive this data-set is, here are some sample variables
 - Percentages of students in most major ethnicities.
 
 - Student death rate within 4 years of graduation.
+
+## Outcome Variable - Median Earnings after 4 years
+
+```{r,echo=F, error=F, message=F}
+data <- read.csv("final_data.csv")
+hist(data$EARN_MDN_4YR)
+```
+
+## Variance Covariance Matrix
+
+```{r,echo=F, error=F, message=F}
+library(ggplot2)
+library(reshape2)
+library(dplyr)
+
+cor_matrix <- cor(data %>%
+                    select(where(is.numeric)),
+                  use = "pairwise.complete.obs")
+
+cor_long <- melt(cor_matrix)%>%
+  filter(as.integer(Var1) < as.integer(Var2))
+
+ggplot(cor_long, aes(Var1, Var2, fill = value)) +
+  geom_tile() +
+  scale_x_discrete(position = "top") +
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    limits = c(-1, 1)
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 0, size = 6),
+    axis.text.y = element_text(size = 6),
+    axis.title = element_blank()
+  ) +
+  coord_fixed()
+```
+
+
+
+
 
 # Building a Model
 
