@@ -1,0 +1,9 @@
+---
+title: "Stats 540 Regression Final Presentation"
+format: beamer
+editor: source
+---
+
+## Stats 540 Regression Presentation
+
+### Predicting Earnings After College
