@@ -41,6 +41,8 @@ To get an idea of how expansive this data-set is, here are some sample variables
 
 Our first major hurdle was variable selection, due to the high volume of variables in the model. We selected $48$ target variables which we felt had the highest effect on median income. In this process, we also attempted to remove highly correlated variables, although some correlation doubtless got through to our final variables.
 
+We omit variable names and labels here, and cover them when we discuss our final model. This is because our final model will have fewer variables, and thus will allow us to go into more detail about each variable.
+
 ## Model Candidates
 
 - A full model with all degree 2 terms (as a base-line to compare to).
@@ -51,7 +53,7 @@ Our first major hurdle was variable selection, due to the high volume of variabl
 
 ## First Model - The Full Model
 
-Our first model was a model consisting of all degree one and two terms from our selected $48$ variables, $X_i$:
+Our first model was consists of all degree one and two terms from our selected $48$ variables, $X_i$:
 
 $$Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i + \sum_{i,j = 1}^{48} \beta_{i,j} X_i X_j.$$
 
@@ -59,11 +61,11 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 ## Second Model - A Reduced Model
 
-TODO
+Our second model is based on selecting only the most influential of our $48$ variables, giving us a selection of $19$ variables. We re-index here, to make them correspond with the actual variables, and will do so in the future as well.
+
+$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6 \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}$$
 
 ## Third Model - A Parsimonious Model
-
-TODO
 
 Our third and final model is based on a parsimonious approach, prioritizing clear explanations over having high explanatory power. Here, we have
 
