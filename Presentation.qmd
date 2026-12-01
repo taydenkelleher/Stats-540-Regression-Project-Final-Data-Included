@@ -125,6 +125,8 @@ where here we selected the seven variables from the most influential of our list
 
 - For the hand-built model, we have an $R^2$ of $0.1153$ and an AIC of $-326418.7$.
 
+  - Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable
+
 - All required Box-Cox transformations, and all had other issues with underlying assumptions.
 
 ## Final Model Selection
