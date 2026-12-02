@@ -48,10 +48,11 @@ hist(data$EARN_MDN_4YR)
 library(ggplot2)
 library(reshape2)
 library(dplyr)
+library(MASS)
 
 cor_matrix <- cor(data %>%
-                    select(where(is.numeric)),
-                  use = "pairwise.complete.obs")
+                    dplyr::select(where(is.numeric)),
+                    use = "pairwise.complete.obs")
 
 cor_long <- melt(cor_matrix)%>%
   filter(as.integer(Var1) < as.integer(Var2))
@@ -145,7 +146,18 @@ Based on our prioritization of $R^2$, followed by prioritization of $AIC$, we se
 ```{r, echo=F, error=F, message=F}
 #hidden code chunk teeheehee
 model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=data)
-bc2 <- boxcox(model_2)
+```
+
+
+```{r, echo=F, error=F, message=F}
+model_3_unshifted <- lm(
+EARN_MDN_4YR ~ (TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL)^2
++ PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
+data = data
+)
+bc3 <- MASS::boxcox(model_3_unshifted)
+
+better_data <- 
 ```
 
 
