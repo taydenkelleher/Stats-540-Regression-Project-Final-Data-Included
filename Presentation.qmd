@@ -39,6 +39,34 @@ To get an idea of how expansive this data-set is, here are some sample variables
 
 ```{r,echo=F, error=F, message=F}
 data <- read.csv("final_data.csv")
+
+cols_to_convert <- c(
+  "DEATH_YR8_RT",
+  "COMP_ORIG_YR8_RT",
+  "COMP_4YR_TRANS_YR8_RT",
+  "PELL_COMP_4YR_TRANS_YR8_RT",
+  "PELL_WDRAW_ORIG_YR8_RT",
+  "NOPELL_WDRAW_ORIG_YR8_RT",
+  "NOT1STGEN_COMP_4YR_TRANS_YR2_RT",
+  "FIRSTGEN_COMP_ORIG_YR2_RT",
+  "DEBT_MDN",
+  "CREDDESC",
+  "DEBT_ALL_STGP_ANY_MEAN",
+  "BBRR1_FED_UG_DFLT"
+)
+new_ed_data <- data |>
+  dplyr::mutate(across(all_of(cols_to_convert), ~ {
+    x <- suppressWarnings(as.numeric(.x))
+    replace(x, is.na(x), 0)
+  }))
+
+# Now center our data. Since our original data had many character columns that should have been numeric, we must use the new_ed_data
+centered_ed_data <- new_ed_data
+numeric_cols <- sapply(centered_ed_data, is.numeric)
+centered_ed_data[numeric_cols] <- lapply(centered_ed_data[numeric_cols],
+                                         scale, scale = FALSE)
+centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR #this has centered predictors and noncentered earnings
+
 hist(data$EARN_MDN_4YR)
 ```
 
@@ -135,22 +163,27 @@ where here we selected the seven variables from the most influential of our list
 
 ## Final Model Selection
 
-Based on our prioritization of $R^2$, followed by prioritization of $AIC$, we selected the reduced model (model 2) as our final model. From here, we need to work on correcting underlying issues to make it suitable for use.
+- Model 2 had best $R^2$, so we will start from there.
+- The residuals are not normally distributed
+  - Consider Box Cox Transformation
 
 ```{r, echo=F, error=F, message=F}
 #hidden code chunk teeheehee
-model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=data)
+model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+
+qqnorm(residuals(model_2))
+qqline(residuals(model_2))
 ```
 
-```{r, echo=F, error=F, message=F}
-model_3_unshifted <- lm(
-EARN_MDN_4YR ~ (TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL)^2
-+ PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
-data = data
-)
-bc3 <- MASS::boxcox(model_3_unshifted)
+<<<<<<< HEAD
+=======
+## Apply Box Cox
 
-better_data <- 
+- Very narrow confidence interval
+
+>>>>>>> 16b45794e0ee2b32326d86ab10f79f013b30986e
+```{r, echo=F, error=F, message=F}
+bc2 <- boxcox(model_2)
 ```
 
 # The Final Model
@@ -185,15 +218,11 @@ Our variables consist of:
 
 Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.
 
-![](images/clipboard-2214398827.png)
-
 ## Residuals vs Fitted
-
-![](images/clipboard-1508982764.png)
 
 ## QQ-Plot
 
-![](images/clipboard-2408717499.png)
+hi
 
 ## Model Fit
 
