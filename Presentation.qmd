@@ -175,13 +175,10 @@ qqnorm(residuals(model_2))
 qqline(residuals(model_2))
 ```
 
-<<<<<<< HEAD
-=======
-## Apply Box Cox
+======= \## Apply Box Cox
 
 - Very narrow confidence interval
 
->>>>>>> 16b45794e0ee2b32326d86ab10f79f013b30986e
 ```{r, echo=F, error=F, message=F}
 bc2 <- boxcox(model_2)
 ```
