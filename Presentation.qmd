@@ -79,13 +79,15 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
 
 ## Variable Selection
 
-Our first major hurdle was variable selection, due to the high volume of variables in the model. We selected $48$ target variables which we felt had the highest effect on median income. In this process, we also attempted to remove highly correlated variables, although some correlation doubtless got through to our final variables.
+- Chose $48$ predictors
+  - Chose to drop 4 more columns of reduced dataset
+  - Looking to drop highly correlated predictors in general
+- Omitting them here. Will explain them in our final model
 
-We omit variable names and labels here, and cover them when we discuss our final model. This is because our final model will have fewer variables, and thus will allow us to go into more detail about each variable.
 
 ## Model Candidates
 
-- A full model with all degree 2 terms (as a base-line to compare to).
+- A full model with all no higher order or interaction terms.
 
 - A reduced model, with selected degree 1 and 2 terms based on influence.
 
@@ -95,17 +97,24 @@ We omit variable names and labels here, and cover them when we discuss our final
 
 Our first model was consists of all degree one and two terms from our selected $48$ variables, $X_i$:
 
-$$Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i + \sum_{i,j = 1}^{48} \beta_{i,j} X_i X_j.$$
+$$\hat Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i $$
 
 The goal is to use this as a base-line for what we can expect of our models. We doubted that this would make it to final model selection, but wanted to see how it performed regardless.
 
 ## Second Model - A Reduced Model
 
-Our second model is based on selecting only the most influential of our $48$ variables, giving us a selection of $19$ variables. We re-index here, to make them correspond with the actual variables, and will do so in the future as well.
+Our second model was based on selecting the most significant predictors, giving us $19$ varaibles. 
 
-$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6$$
+- For predictors with related predictors dropped, we added polynomial terms
+  - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students
+- For predictors where we suspected interaction, we added interaction terms
+  - ex: `PCIP51` and `PCIP52` terms are “Percentage
+of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees
+awarded in Business, Management, Marketing, And Related Support Services.”
 
-$$+ \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}.$$
+- We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms
+
+
 
 ## Third Model - A Parsimonious Model
 
@@ -132,6 +141,13 @@ where here we selected the seven variables from the most influential of our list
 ## Final Model Selection
 
 Based on our prioritization of $R^2$, followed by prioritization of $AIC$, we selected the reduced model (model 2) as our final model. From here, we need to work on correcting underlying issues to make it suitable for use.
+
+```{r, echo=F, error=F, message=F}
+#hidden code chunk teeheehee
+model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=data)
+bc2 <- boxcox(model_2)
+```
+
 
 # The Final Model
 
