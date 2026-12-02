@@ -113,7 +113,6 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
   - Looking to drop highly correlated predictors in general
 - Omitting them here. Will explain them in our final model
 
-
 ## Model Candidates
 
 - A full model with all no higher order or interaction terms.
@@ -132,18 +131,13 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 ## Second Model - A Reduced Model
 
-Our second model was based on selecting the most significant predictors, giving us $19$ varaibles. 
+Our second model was based on selecting the most significant predictors, giving us $19$ varaibles.
 
 - For predictors with related predictors dropped, we added polynomial terms
   - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students
 - For predictors where we suspected interaction, we added interaction terms
-  - ex: `PCIP51` and `PCIP52` terms are “Percentage
-of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees
-awarded in Business, Management, Marketing, And Related Support Services.”
-
+  - ex: `PCIP51` and `PCIP52` terms are “Percentage of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services.”
 - We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms
-
-
 
 ## Third Model - A Parsimonious Model
 
@@ -189,9 +183,6 @@ qqline(residuals(model_2))
 bc2 <- boxcox(model_2)
 ```
 
-
-
-
 # The Final Model
 
 ## The Model Itself
@@ -224,15 +215,11 @@ Our variables consist of:
 
 Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.
 
-
-
 ## Residuals vs Fitted
-
-
 
 ## QQ-Plot
 
-
+hi
 
 ## Model Fit
 
