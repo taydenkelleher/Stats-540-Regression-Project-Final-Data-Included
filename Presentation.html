@@ -158,7 +158,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="department-of-education-data" class="slide level2">
 <h2>Department of Education Data</h2>
-<p>Our data-set is pulled from the US Department of Education. This contains 51 total variables.</p>
+<p>Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to only those relevant to our case, we have 51 total variables.</p>
 <p>To get an idea of how expansive this data-set is, here are some sample variables:</p>
 <ul>
 <li class="fragment"><p>In-state and Out-of-state tuition rates.</p></li>
@@ -234,7 +234,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <li class="fragment"><p>For the reduced model, we have an <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2139\)</span> and an AIC of <span class="math inline">\(616258.9\)</span>.</p></li>
 <li class="fragment"><p>For the hand-built model, we have an <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.1153\)</span> and an AIC of <span class="math inline">\(-326418.7\)</span>.</p>
 <ul>
-<li class="fragment">Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable</li>
+<li class="fragment">Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable (as was done ahead of time here).</li>
 </ul></li>
 <li class="fragment"><p>All required Box-Cox transformations, and all had other issues with underlying assumptions.</p></li>
 </ul>
@@ -281,25 +281,34 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <li class="fragment"><p>And more.</p></li>
 </ul>
 </section>
-<section id="box-cox-transformation" class="slide level2">
-<h2>Box-Cox Transformation</h2>
-<p>Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.</p>
-</section>
-<section id="residuals-vs-fitted" class="slide level2">
-<h2>Residuals vs Fitted</h2>
-</section>
+<section id="fitted-values-vs-residuals" class="slide level2">
+<h2>Fitted Values vs Residuals</h2>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-5-1.png" width="960" class="r-stretch"></section>
 <section id="qq-plot" class="slide level2">
 <h2>QQ-Plot</h2>
-<p>hi</p>
-</section>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-6-1.png" width="960" class="r-stretch"></section>
 <section id="model-fit" class="slide level2">
 <h2>Model Fit</h2>
 <p>Examining VIF yields no particularly concerning items for multicollinearity.</p>
 <p>As previously stated, our model achieved:</p>
 <ul>
-<li class="fragment"><p>An <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2139\)</span>.</p></li>
-<li class="fragment"><p>An adjusted <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2133\)</span>.</p></li>
-<li class="fragment"><p>An AIC of <span class="math inline">\(616258.9\)</span>.</p></li>
+<li class="fragment"><p>An <span class="math inline">\(R^2\)</span> of <code>0.2072059</code></p></li>
+<li class="fragment"><p>An adjusted <span class="math inline">\(R^2\)</span> of <code>0.2065606</code>.</p></li>
+<li class="fragment"><p>An AIC of <code>-215329.6</code> (compared to the AIC of <span class="math inline">\(-326418.7\)</span> for model 3, after Box-Cox).</p></li>
+</ul>
+</section>
+<section id="possible-future-work" class="slide level2">
+<h2>Possible Future Work</h2>
+<ul>
+<li class="fragment"><p>More detailed surveying of target universities</p></li>
+<li class="fragment"><p>More detailed selection of variables from the original data-set.</p></li>
+<li class="fragment"><p>Building models for different geographic regions.</p></li>
+<li class="fragment"><p>More careful inclusion of most common majors awarded at each institution</p>
+<ul>
+<li class="fragment">Surveying of second and third most common majors, as well as exactly how common those majors are.</li>
+</ul></li>
 </ul>
 
 </section></section>

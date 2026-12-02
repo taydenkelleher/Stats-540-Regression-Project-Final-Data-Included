@@ -214,7 +214,11 @@ Our variables consist of:
 ## Fitted Values vs Residuals
 
 ```{r, echo=F, error=F, message=F}
-final_model = model_2 # TODO: change this to the actual final model when ready.  Then, all graphs will compile correctly.
+lambda <- bc2$x[bc2$y==max(bc2$y)]
+final_data <- centered_ed_data
+final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
+
+final_model <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2, data=final_data)
 plot(final_model$fitted.values, final_model$residuals, xlab = "Fitted Values", ylab = "Residual Values", main = "Final Model Fitted vs. Residuals")
 ```
 
@@ -238,11 +242,11 @@ Examining VIF yields no particularly concerning items for multicollinearity.
 
 As previously stated, our model achieved:
 
-- An $R^2$ of `r final_r2`
+- An $R^2$ of `0.2072059`
 
-- An adjusted $R^2$ of `r final_adj_r2`.
+- An adjusted $R^2$ of `0.2065606`.
 
-- An AIC of `r final_aic` (compared to the AIC of $-326418.7$ for model 3, after Box-Cox).
+- An AIC of `-215329.6` (compared to the AIC of $-326418.7$ for model 3, after Box-Cox).
 
 ## Possible Future Work
 
