@@ -175,7 +175,7 @@ qqnorm(residuals(model_2))
 qqline(residuals(model_2))
 ```
 
-======= \## Apply Box Cox
+## Apply Box Cox
 
 - Very narrow confidence interval
 
@@ -211,24 +211,39 @@ Our variables consist of:
 
 - And more.
 
-## Box-Cox Transformation
+## Fitted Values vs Residuals
 
-Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.
-
-## Residuals vs Fitted
+```{r, echo=F, error=F, message=F}
+final_model = model_2 # TODO: change this to the actual final model when ready.  Then, all graphs will compile correctly.
+plot(final_model$fitted.values, final_model$residuals, xlab = "Fitted Values", ylab = "Residual Values", main = "Final Model Fitted vs. Residuals")
+```
 
 ## QQ-Plot
 
-hi
+```{r, echo=F, error=F, message=F}
+
+qqnorm(final_model$residuals)
+qqline(final_model$residuals)
+```
 
 ## Model Fit
+
+```{r, echo=F, error=F, message=F}
+final_r2 <- summary(final_model)$r.squared
+final_adj_r2 <- summary(final_model)$adj.r.squared
+final_aic <- AIC(final_model)
+```
 
 Examining VIF yields no particularly concerning items for multicollinearity.
 
 As previously stated, our model achieved:
 
-- An $R^2$ of $0.2139$.
+- An $R^2$ of `r final_r2`
 
-- An adjusted $R^2$ of $0.2133$.
+- An adjusted $R^2$ of `r final_adj_r2`.
 
-- An AIC of $616258.9$.
+- An AIC of `r final_aic` (compared to the AIC of $-326418.7$ for model 3, after Box-Cox).
+
+## Possible Further Work
+
+- TODO
