@@ -182,13 +182,19 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="variable-selection" class="slide level2">
 <h2>Variable Selection</h2>
-<p>Our first major hurdle was variable selection, due to the high volume of variables in the model. We selected <span class="math inline">\(48\)</span> target variables which we felt had the highest effect on median income. In this process, we also attempted to remove highly correlated variables, although some correlation doubtless got through to our final variables.</p>
-<p>We omit variable names and labels here, and cover them when we discuss our final model. This is because our final model will have fewer variables, and thus will allow us to go into more detail about each variable.</p>
+<ul>
+<li class="fragment">Chose <span class="math inline">\(48\)</span> predictors
+<ul>
+<li class="fragment">Chose to drop 4 more columns of reduced dataset</li>
+<li class="fragment">Looking to drop highly correlated predictors in general</li>
+</ul></li>
+<li class="fragment">Omitting them here. Will explain them in our final model</li>
+</ul>
 </section>
 <section id="model-candidates" class="slide level2">
 <h2>Model Candidates</h2>
 <ul>
-<li class="fragment"><p>A full model with all degree 2 terms (as a base-line to compare to).</p></li>
+<li class="fragment"><p>A full model with all no higher order or interaction terms.</p></li>
 <li class="fragment"><p>A reduced model, with selected degree 1 and 2 terms based on influence.</p></li>
 <li class="fragment"><p>A hand-built model, with degree 1 and 2 terms based on parsimony and subject knowledge.</p></li>
 </ul>
@@ -196,14 +202,23 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <section id="first-model---the-full-model" class="slide level2">
 <h2>First Model - The Full Model</h2>
 <p>Our first model was consists of all degree one and two terms from our selected <span class="math inline">\(48\)</span> variables, <span class="math inline">\(X_i\)</span>:</p>
-<p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i + \sum_{i,j = 1}^{48} \beta_{i,j} X_i X_j.\]</span></p>
+<p><span class="math display">\[\hat Y = \beta_0 + \sum_{i=1}^{48} \beta_i X_i \]</span></p>
 <p>The goal is to use this as a base-line for what we can expect of our models. We doubted that this would make it to final model selection, but wanted to see how it performed regardless.</p>
 </section>
 <section id="second-model---a-reduced-model" class="slide level2">
 <h2>Second Model - A Reduced Model</h2>
-<p>Our second model is based on selecting only the most influential of our <span class="math inline">\(48\)</span> variables, giving us a selection of <span class="math inline">\(19\)</span> variables. We re-index here, to make them correspond with the actual variables, and will do so in the future as well.</p>
-<p><span class="math display">\[Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6\]</span></p>
-<p><span class="math display">\[+ \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}.\]</span></p>
+<p>Our second model was based on selecting the most significant predictors, giving us <span class="math inline">\(19\)</span> varaibles.</p>
+<ul>
+<li class="fragment">For predictors with related predictors dropped, we added polynomial terms
+<ul>
+<li class="fragment">ex: <code>C150_4_WHITE</code>: Completion rate for first-time, full-time … white students</li>
+</ul></li>
+<li class="fragment">For predictors where we suspected interaction, we added interaction terms
+<ul>
+<li class="fragment">ex: <code>PCIP51</code> and <code>PCIP52</code> terms are “Percentage of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services.”</li>
+</ul></li>
+<li class="fragment">We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms</li>
+</ul>
 </section>
 <section id="third-model---a-parsimonious-model" class="slide level2">
 <h2>Third Model - A Parsimonious Model</h2>
@@ -226,8 +241,22 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="final-model-selection" class="slide level2">
 <h2>Final Model Selection</h2>
-<p>Based on our prioritization of <span class="math inline">\(R^2\)</span>, followed by prioritization of <span class="math inline">\(AIC\)</span>, we selected the reduced model (model 2) as our final model. From here, we need to work on correcting underlying issues to make it suitable for use.</p>
-</section></section>
+<ul>
+<li class="fragment">Model 2 had best <span class="math inline">\(R^2\)</span>, so we will start from there.</li>
+<li class="fragment">The residuals are not normally distributed
+<ul>
+<li class="fragment">Consider Box Cox Transformation</li>
+</ul></li>
+</ul>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-3-1.png" width="960" class="r-stretch"></section>
+<section id="apply-box-cox" class="slide level2">
+<h2>Apply Box Cox</h2>
+<ul>
+<li class="fragment">Very narrow confidence interval</li>
+</ul>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-4-1.png" width="960" class="r-stretch"></section></section>
 <section>
 <section id="the-final-model" class="title-slide slide level1 center">
 <h1>The Final Model</h1>
@@ -255,16 +284,14 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <section id="box-cox-transformation" class="slide level2">
 <h2>Box-Cox Transformation</h2>
 <p>Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.</p>
-
-<img data-src="images/clipboard-2214398827.png" class="r-stretch"></section>
+</section>
 <section id="residuals-vs-fitted" class="slide level2">
 <h2>Residuals vs Fitted</h2>
-
-<img data-src="images/clipboard-1508982764.png" class="r-stretch"></section>
+</section>
 <section id="qq-plot" class="slide level2">
 <h2>QQ-Plot</h2>
-
-<img data-src="images/clipboard-2408717499.png" class="r-stretch"></section>
+<p>hi</p>
+</section>
 <section id="model-fit" class="slide level2">
 <h2>Model Fit</h2>
 <p>Examining VIF yields no particularly concerning items for multicollinearity.</p>
