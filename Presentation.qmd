@@ -23,7 +23,7 @@ Some potential issues are directly apparent:
 
 ## Department of Education Data
 
-Our data-set is pulled from the US Department of Education. After reducing to only those relevent to our case, we have 51 total variables.
+Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to only those relevant to our case, we have 51 total variables.
 
 To get an idea of how expansive this data-set is, here are some sample variables:
 
@@ -244,6 +244,14 @@ As previously stated, our model achieved:
 
 - An AIC of `r final_aic` (compared to the AIC of $-326418.7$ for model 3, after Box-Cox).
 
-## Possible Further Work
+## Possible Future Work
 
-- TODO
+- More detailed surveying of target universities
+
+- More detailed selection of variables from the original data-set.
+
+- Building models for different geographic regions.
+
+- More careful inclusion of most common majors awarded at each institution
+
+  - Surveying of second and third most common majors, as well as exactly how common those majors are.
