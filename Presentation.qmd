@@ -23,7 +23,7 @@ Some potential issues are directly apparent:
 
 ## Department of Education Data
 
-Our data-set is pulled from the US Department of Education. This contains 51 total variables.
+Our data-set is pulled from the US Department of Education. After reducing to only those relevent to our case, we have 51 total variables.
 
 To get an idea of how expansive this data-set is, here are some sample variables:
 
@@ -85,7 +85,6 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
   - Looking to drop highly correlated predictors in general
 - Omitting them here. Will explain them in our final model
 
-
 ## Model Candidates
 
 - A full model with all no higher order or interaction terms.
@@ -104,18 +103,13 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 ## Second Model - A Reduced Model
 
-Our second model was based on selecting the most significant predictors, giving us $19$ varaibles. 
+Our second model was based on selecting the most significant predictors, giving us $19$ varaibles.
 
 - For predictors with related predictors dropped, we added polynomial terms
   - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students
 - For predictors where we suspected interaction, we added interaction terms
-  - ex: `PCIP51` and `PCIP52` terms are “Percentage
-of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees
-awarded in Business, Management, Marketing, And Related Support Services.”
-
+  - ex: `PCIP51` and `PCIP52` terms are “Percentage of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services.”
 - We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms
-
-
 
 ## Third Model - A Parsimonious Model
 
@@ -135,7 +129,7 @@ where here we selected the seven variables from the most influential of our list
 
 - For the hand-built model, we have an $R^2$ of $0.1153$ and an AIC of $-326418.7$.
 
-  - Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable
+  - Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable (as was done ahead of time here).
 
 - All required Box-Cox transformations, and all had other issues with underlying assumptions.
 
@@ -148,7 +142,6 @@ Based on our prioritization of $R^2$, followed by prioritization of $AIC$, we se
 model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=data)
 ```
 
-
 ```{r, echo=F, error=F, message=F}
 model_3_unshifted <- lm(
 EARN_MDN_4YR ~ (TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL)^2
@@ -159,7 +152,6 @@ bc3 <- MASS::boxcox(model_3_unshifted)
 
 better_data <- 
 ```
-
 
 # The Final Model
 
