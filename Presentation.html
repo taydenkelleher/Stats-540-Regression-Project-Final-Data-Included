@@ -177,8 +177,8 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 
 <img data-src="Presentation_files/figure-revealjs/unnamed-chunk-2-1.png" width="960" class="r-stretch"></section>
 <section>
-<section id="building-a-model" class="title-slide slide level1 center">
-<h1>Building a Model</h1>
+<section id="building-candidate-models" class="title-slide slide level1 center">
+<h1>Building Candidate Models</h1>
 
 </section>
 <section id="variable-selection" class="slide level2">
@@ -186,10 +186,10 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <ul>
 <li class="fragment">Chose <span class="math inline">\(48\)</span> predictors
 <ul>
-<li class="fragment">Chose to drop 4 more columns of reduced dataset</li>
-<li class="fragment">Looking to drop highly correlated predictors in general</li>
+<li class="fragment">Chose to drop 4 more columns of reduced dataset.</li>
+<li class="fragment">Looking to drop highly correlated predictors in general.</li>
 </ul></li>
-<li class="fragment">We omit them here, and will explain only those relevent in our final model</li>
+<li class="fragment">We omit them here, and will explain only those relevent in our final model.</li>
 </ul>
 </section>
 <section id="model-candidates" class="slide level2">
@@ -210,11 +210,11 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <h2>Second Model - A Reduced Model</h2>
 <p>Our second model was based on selecting the most significant predictors, giving us <span class="math inline">\(19\)</span> variables.</p>
 <ul>
-<li class="fragment">For predictors with related predictors dropped, we added polynomial terms.
+<li class="fragment">For selected predictors, we added polynomial terms.
 <ul>
-<li class="fragment">ex: <code>C150_4_WHITE</code>: Completion rate for first-time, full-time … white students.</li>
+<li class="fragment">ex: <code>C150_4_WHITE</code>: Completion rate for white traditional students.</li>
 </ul></li>
-<li class="fragment">For predictors where we suspected interaction, we added interaction terms
+<li class="fragment">For we added interaction terms where reasonable.
 <ul>
 <li class="fragment">ex: <code>PCIP51</code> and <code>PCIP52</code> terms are percentages of degrees awarded in health and business professions.</li>
 </ul></li>
@@ -272,6 +272,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <li class="fragment"><p>Whether the Campus is a main campus or not</p></li>
 <li class="fragment"><p>Faculty Salary</p></li>
 <li class="fragment"><p>Debt</p></li>
+<li class="fragment"><p>Undergraduate ethnicity percentages</p></li>
 <li class="fragment"><p>Death Rate after 8 years 💀🪦</p></li>
 <li class="fragment"><p>And more.</p></li>
 </ul>

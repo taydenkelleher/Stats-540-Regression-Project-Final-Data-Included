@@ -72,7 +72,7 @@ centered_ed_data[numeric_cols] <- lapply(centered_ed_data[numeric_cols],
                                          scale, scale = FALSE)
 centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR #this has centered predictors and noncentered earnings
 
-hist(data$EARN_MDN_4YR)
+hist(data$EARN_MDN_4YR, main = "", xlab = "Median Salary after Four Years", ylab = "Frequency")
 ```
 
 ## Variance Covariance Matrix
