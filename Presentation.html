@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.9.38">
 
   <meta name="author" content="T. A. Kelleher, D. W. Havens, and D. Roth">
-  <meta name="dcterms.date" content="2026-12-02">
+  <meta name="dcterms.date" content="2026-12-03">
   <title>In-Class Presentation</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -141,7 +141,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </div>
 </div>
 
-  <p class="date">2026-12-02</p>
+  <p class="date">2026-12-03</p>
 </section>
 <section>
 <section id="the-big-picture" class="title-slide slide level1 center">
@@ -160,7 +160,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="department-of-education-data" class="slide level2">
 <h2>Department of Education Data</h2>
-<p>Our data-set is pulled from the US Department of Education. After reducing to only those relevent to our case, we have 51 total variables.</p>
+<p>Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to only those relevant to our case, we have 51 total variables.</p>
 <p>To get an idea of how expansive this data-set is, here are some sample variables:</p>
 <ul>
 <li class="fragment"><p>In-state and Out-of-state tuition rates.</p></li>
@@ -209,7 +209,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="second-model---a-reduced-model" class="slide level2">
 <h2>Second Model - A Reduced Model</h2>
-<p>Our second model was based on selecting the most significant predictors, giving us <span class="math inline">\(19\)</span> varaibles.</p>
+<p>Our second model was based on selecting the most significant predictors, giving us <span class="math inline">\(19\)</span> variables.</p>
 <ul>
 <li class="fragment">For predictors with related predictors dropped, we added polynomial terms
 <ul>
@@ -250,29 +250,15 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <li class="fragment">Consider Box Cox Transformation</li>
 </ul></li>
 </ul>
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="Presentation_files/figure-revealjs/unnamed-chunk-3-1.png" width="960"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>======= ## Apply Box Cox</p>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-3-1.png" width="960" class="r-stretch"></section>
+<section id="apply-box-cox" class="slide level2">
+<h2>Apply Box Cox</h2>
 <ul>
 <li class="fragment">Very narrow confidence interval</li>
 </ul>
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="Presentation_files/figure-revealjs/unnamed-chunk-4-1.png" width="960"></p>
-</figure>
-</div>
-</div>
-</div>
-</section></section>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-4-1.png" width="960" class="r-stretch"></section></section>
 <section>
 <section id="the-final-model" class="title-slide slide level1 center">
 <h1>The Final Model</h1>
@@ -291,25 +277,34 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <li class="fragment"><p>And more.</p></li>
 </ul>
 </section>
-<section id="box-cox-transformation" class="slide level2">
-<h2>Box-Cox Transformation</h2>
-<p>Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.</p>
-</section>
-<section id="residuals-vs-fitted" class="slide level2">
-<h2>Residuals vs Fitted</h2>
-</section>
+<section id="fitted-values-vs-residuals" class="slide level2">
+<h2>Fitted Values vs Residuals</h2>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-5-1.png" width="960" class="r-stretch"></section>
 <section id="qq-plot" class="slide level2">
 <h2>QQ-Plot</h2>
-<p>hi</p>
-</section>
+
+<img data-src="Presentation_files/figure-revealjs/unnamed-chunk-6-1.png" width="960" class="r-stretch"></section>
 <section id="model-fit" class="slide level2">
 <h2>Model Fit</h2>
 <p>Examining VIF yields no particularly concerning items for multicollinearity.</p>
 <p>As previously stated, our model achieved:</p>
 <ul>
-<li class="fragment"><p>An <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2139\)</span>.</p></li>
-<li class="fragment"><p>An adjusted <span class="math inline">\(R^2\)</span> of <span class="math inline">\(0.2133\)</span>.</p></li>
-<li class="fragment"><p>An AIC of <span class="math inline">\(616258.9\)</span>.</p></li>
+<li class="fragment"><p>An <span class="math inline">\(R^2\)</span> of <code>0.2072059</code></p></li>
+<li class="fragment"><p>An adjusted <span class="math inline">\(R^2\)</span> of <code>0.2065606</code>.</p></li>
+<li class="fragment"><p>An AIC of <code>-215329.6</code> (compared to the AIC of <span class="math inline">\(-326418.7\)</span> for model 3, after Box-Cox).</p></li>
+</ul>
+</section>
+<section id="possible-future-work" class="slide level2">
+<h2>Possible Future Work</h2>
+<ul>
+<li class="fragment"><p>More detailed surveying of target universities</p></li>
+<li class="fragment"><p>More detailed selection of variables from the original data-set.</p></li>
+<li class="fragment"><p>Building models for different geographic regions.</p></li>
+<li class="fragment"><p>More careful inclusion of most common majors awarded at each institution</p>
+<ul>
+<li class="fragment">Surveying of second and third most common majors, as well as exactly how common those majors are.</li>
+</ul></li>
 </ul>
 </section>
 <section id="any-questions" class="slide level2">
