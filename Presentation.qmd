@@ -109,14 +109,14 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
   coord_fixed()
 ```
 
-# Building a Model
+# Building Candidate Models
 
 ## Variable Selection
 
 - Chose $48$ predictors
-  - Chose to drop 4 more columns of reduced dataset
-  - Looking to drop highly correlated predictors in general
-- We omit them here, and will explain only those relevent in our final model
+  - Chose to drop 4 more columns of reduced dataset.
+  - Looking to drop highly correlated predictors in general.
+- We omit them here, and will explain only those relevent in our final model.
 
 ## Model Candidates
 
@@ -138,9 +138,9 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 Our second model was based on selecting the most significant predictors, giving us $19$ variables.
 
-- For predictors with related predictors dropped, we added polynomial terms.
-  - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students.
-- For predictors where we suspected interaction, we added interaction terms
+- For selected predictors, we added polynomial terms.
+  - ex: `C150_4_WHITE`: Completion rate for white traditional students.
+- For we added interaction terms where reasonable.
   - ex: `PCIP51` and `PCIP52` terms are percentages of degrees awarded in health and business professions.
 - We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms.
 
@@ -204,7 +204,7 @@ Our variables consist of:
 
 - Median debt
 
-- Undergraduate Ethnicity
+- Undergraduate ethnicity percentages
 
 - And more.
 
@@ -256,6 +256,5 @@ As previously stated, our model achieved:
 - More careful inclusion of most common majors awarded at each institution
 
   - Surveying of second and third most common majors, as well as exactly how common those majors are.
-
 
 # Questions
