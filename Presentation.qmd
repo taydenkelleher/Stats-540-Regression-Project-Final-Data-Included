@@ -131,7 +131,7 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 ## Second Model - A Reduced Model
 
-Our second model was based on selecting the most significant predictors, giving us $19$ varaibles.
+Our second model was based on selecting the most significant predictors, giving us $19$ variables.
 
 - For predictors with related predictors dropped, we added polynomial terms
   - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students
