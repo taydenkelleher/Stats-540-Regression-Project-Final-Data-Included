@@ -257,8 +257,5 @@ As previously stated, our model achieved:
 
   - Surveying of second and third most common majors, as well as exactly how common those majors are.
 
-<<<<<<< HEAD
+
 # Questions
-=======
-## Any Questions
->>>>>>> 578a9f30c63a7b698bfed4e1287d89d9851a9c06
