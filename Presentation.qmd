@@ -1,11 +1,10 @@
 ---
-title: "In-Class Presentation"
+title: "An Educational Guess at Income Data"
 author: "T. A. Kelleher, D. W. Havens, and D. Roth"
-date: today
+date: December 3, 2026
 format:
   revealjs:
     theme: beige
-    incremental: true
     slide-number: true
     progress: true
     transition: fade
