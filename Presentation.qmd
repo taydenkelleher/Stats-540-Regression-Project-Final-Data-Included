@@ -194,17 +194,17 @@ bc2 <- boxcox(model_2)
 
 Our variables consist of:
 
-- Tuition-rate (in-state)
+- Admission Rate
 
-- Four-year time to degree achievement rates
+- Completion Rate after 8 years
 
-- Admission rates
+- Whether the Campus is a main campus or not
 
-- Pell Grants awarded
+- Faculty Salary
 
-- Median debt
+- Debt
 
-- Undergraduate Ethnicity
+- Death Rate after 8 years 💀🪦
 
 - And more.
 
