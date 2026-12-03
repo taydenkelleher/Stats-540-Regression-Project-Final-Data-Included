@@ -28,7 +28,7 @@ Some potential issues are directly apparent:
 
 ## Department of Education Data
 
-Our data-set is pulled from the US Department of Education. After reducing to only those relevent to our case, we have 51 total variables.
+Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to only those relevant to our case, we have 51 total variables.
 
 To get an idea of how expansive this data-set is, here are some sample variables:
 
@@ -136,7 +136,7 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 ## Second Model - A Reduced Model
 
-Our second model was based on selecting the most significant predictors, giving us $19$ varaibles.
+Our second model was based on selecting the most significant predictors, giving us $19$ variables.
 
 - For predictors with related predictors dropped, we added polynomial terms
   - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students
@@ -180,7 +180,7 @@ qqnorm(residuals(model_2))
 qqline(residuals(model_2))
 ```
 
-======= \## Apply Box Cox
+## Apply Box Cox
 
 - Very narrow confidence interval
 
@@ -216,24 +216,51 @@ Our variables consist of:
 
 - And more.
 
-## Box-Cox Transformation
+## Fitted Values vs Residuals
 
-Here, our Box-Cox transformation had a very narrow window. So we selected the exact maximum, rather than going for a parsimonious value.
+```{r, echo=F, error=F, message=F}
+lambda <- bc2$x[bc2$y==max(bc2$y)]
+final_data <- centered_ed_data
+final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
 
-## Residuals vs Fitted
+final_model <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2, data=final_data)
+plot(final_model$fitted.values, final_model$residuals, xlab = "Fitted Values", ylab = "Residual Values", main = "Final Model Fitted vs. Residuals")
+```
 
 ## QQ-Plot
 
-hi
+```{r, echo=F, error=F, message=F}
+
+qqnorm(final_model$residuals)
+qqline(final_model$residuals)
+```
 
 ## Model Fit
+
+```{r, echo=F, error=F, message=F}
+final_r2 <- summary(final_model)$r.squared
+final_adj_r2 <- summary(final_model)$adj.r.squared
+final_aic <- AIC(final_model)
+```
 
 Examining VIF yields no particularly concerning items for multicollinearity.
 
 As previously stated, our model achieved:
 
-- An $R^2$ of $0.2139$.
+- An $R^2$ of `0.2072059`
 
-- An adjusted $R^2$ of $0.2133$.
+- An adjusted $R^2$ of `0.2065606`.
 
-- An AIC of $616258.9$.
+- An AIC of `-215329.6` (compared to the AIC of $-326418.7$ for model 3, after Box-Cox).
+
+## Possible Future Work
+
+- More detailed surveying of target universities
+
+- More detailed selection of variables from the original data-set.
+
+- Building models for different geographic regions.
+
+- More careful inclusion of most common majors awarded at each institution
+
+  - Surveying of second and third most common majors, as well as exactly how common those majors are.
