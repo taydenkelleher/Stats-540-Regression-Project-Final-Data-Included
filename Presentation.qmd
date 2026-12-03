@@ -185,14 +185,6 @@ bc2 <- boxcox(model_2)
 
 # The Final Model
 
-## The Model Itself
-
-Our final model is model 2, based on selecting only the most influential terms, with degree two interaction terms :
-
-$$Y = \beta_0 + \sum_{i=1}^{19} \beta_i X_i + \beta_{5,6} X_5 X_6$$
-
-$$ + \sum_{i,j=10}^{12} \beta_{i,j} X_i X_j + \beta_{14,15} X_{14} X_{15} + \beta_{18,19} X_{18}X_{19}. $$
-
 ## Model Variables
 
 Our variables consist of:
