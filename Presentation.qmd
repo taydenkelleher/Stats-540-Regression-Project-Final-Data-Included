@@ -12,9 +12,11 @@ format:
 editor: visual
 ---
 
-# The Big Question
+## The Big Question {.center}
 
-"If we know where a person went to college, can we estimate their income in the short-term after graduation?"
+::: {style="text-align: center; font-size: 1.5em;"}
+*Can we predict an individual's early-career earnings based on where they attended college?*
+:::
 
 ## Predicting Median Income
 
