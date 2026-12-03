@@ -28,17 +28,13 @@ Some potential issues are directly apparent:
 
 ## Department of Education Data
 
-Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to only those relevant to our case, we have 51 total variables.
-
-To get an idea of how expansive this data-set is, here are some sample variables:
+Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to relevant variables, we have 51 in total. For an idea of how large this data-set is, here are some variables:
 
 - In-state and Out-of-state tuition rates.
 
 - Type of institution (public, private non-profit, and private for-profit).
 
 - Percentages of students in most major ethnicities.
-
-- Student death rate within 4 years of graduation.
 
 ## Outcome Variable - Median Earnings after 4 years
 
@@ -116,7 +112,7 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
 - Chose $48$ predictors
   - Chose to drop 4 more columns of reduced dataset
   - Looking to drop highly correlated predictors in general
-- Omitting them here. Will explain them in our final model
+- We omit them here, and will explain only those relevent in our final model
 
 ## Model Candidates
 
@@ -138,11 +134,11 @@ The goal is to use this as a base-line for what we can expect of our models. We 
 
 Our second model was based on selecting the most significant predictors, giving us $19$ variables.
 
-- For predictors with related predictors dropped, we added polynomial terms
-  - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students
+- For predictors with related predictors dropped, we added polynomial terms.
+  - ex: `C150_4_WHITE`: Completion rate for first-time, full-time ... white students.
 - For predictors where we suspected interaction, we added interaction terms
-  - ex: `PCIP51` and `PCIP52` terms are “Percentage of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services.”
-- We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms
+  - ex: `PCIP51` and `PCIP52` terms are percentages of degrees awarded in health and business professions.
+- We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms.
 
 ## Third Model - A Parsimonious Model
 
@@ -169,8 +165,8 @@ where here we selected the seven variables from the most influential of our list
 ## Final Model Selection
 
 - Model 2 had best $R^2$, so we will start from there.
-- The residuals are not normally distributed
-  - Consider Box Cox Transformation
+- The residuals are definitely not normally distributed.
+  - We need to perform a Box-Cox transformation as a remedial measure.
 
 ```{r, echo=F, error=F, message=F}
 #hidden code chunk teeheehee
@@ -256,7 +252,5 @@ As previously stated, our model achieved:
 - More careful inclusion of most common majors awarded at each institution
 
   - Surveying of second and third most common majors, as well as exactly how common those majors are.
-  
-## Any Questions
 
-
+# Questions

@@ -6,8 +6,8 @@
 <script src="Presentation_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="Presentation_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="Presentation_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="Presentation_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.38">
+<link href="Presentation_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="T. A. Kelleher, D. W. Havens, and D. Roth">
   <meta name="dcterms.date" content="2026-12-03">
@@ -160,13 +160,11 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 </section>
 <section id="department-of-education-data" class="slide level2">
 <h2>Department of Education Data</h2>
-<p>Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to only those relevant to our case, we have 51 total variables.</p>
-<p>To get an idea of how expansive this data-set is, here are some sample variables:</p>
+<p>Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to relevant variables, we have 51 in total. For an idea of how large this data-set is, here are some variables:</p>
 <ul>
 <li class="fragment"><p>In-state and Out-of-state tuition rates.</p></li>
 <li class="fragment"><p>Type of institution (public, private non-profit, and private for-profit).</p></li>
 <li class="fragment"><p>Percentages of students in most major ethnicities.</p></li>
-<li class="fragment"><p>Student death rate within 4 years of graduation.</p></li>
 </ul>
 </section>
 <section id="outcome-variable---median-earnings-after-4-years" class="slide level2">
@@ -190,7 +188,7 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <li class="fragment">Chose to drop 4 more columns of reduced dataset</li>
 <li class="fragment">Looking to drop highly correlated predictors in general</li>
 </ul></li>
-<li class="fragment">Omitting them here. Will explain them in our final model</li>
+<li class="fragment">We omit them here, and will explain only those relevent in our final model</li>
 </ul>
 </section>
 <section id="model-candidates" class="slide level2">
@@ -211,15 +209,15 @@ T. A. Kelleher, D. W. Havens, and D. Roth
 <h2>Second Model - A Reduced Model</h2>
 <p>Our second model was based on selecting the most significant predictors, giving us <span class="math inline">\(19\)</span> variables.</p>
 <ul>
-<li class="fragment">For predictors with related predictors dropped, we added polynomial terms
+<li class="fragment">For predictors with related predictors dropped, we added polynomial terms.
 <ul>
-<li class="fragment">ex: <code>C150_4_WHITE</code>: Completion rate for first-time, full-time … white students</li>
+<li class="fragment">ex: <code>C150_4_WHITE</code>: Completion rate for first-time, full-time … white students.</li>
 </ul></li>
 <li class="fragment">For predictors where we suspected interaction, we added interaction terms
 <ul>
-<li class="fragment">ex: <code>PCIP51</code> and <code>PCIP52</code> terms are “Percentage of degrees awarded in Health Professions And Related Programs” and “Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services.”</li>
+<li class="fragment">ex: <code>PCIP51</code> and <code>PCIP52</code> terms are percentages of degrees awarded in health and business professions.</li>
 </ul></li>
-<li class="fragment">We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms</li>
+<li class="fragment">We added 2 degree 2 polynomial terms, 2 two way interaction terms, and 2 three way interaction terms.</li>
 </ul>
 </section>
 <section id="third-model---a-parsimonious-model" class="slide level2">
