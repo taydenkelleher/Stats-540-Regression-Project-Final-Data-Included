@@ -12,7 +12,9 @@ format:
 editor: visual
 ---
 
-# The Big Picture
+# The Big Question
+
+"If we know where a person went to college, can we estimate their income in the shortly after graduation?"
 
 ## Predicting Median Income
 
@@ -256,7 +258,5 @@ As previously stated, our model achieved:
 - More careful inclusion of most common majors awarded at each institution
 
   - Surveying of second and third most common majors, as well as exactly how common those majors are.
-  
+
 ## Any Questions
-
-
