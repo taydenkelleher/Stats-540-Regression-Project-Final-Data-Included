@@ -5,7 +5,7 @@ date: today
 format:
   revealjs:
     theme: beige
-    incremental: true  
+    incremental: true
     slide-number: true
     progress: true
     transition: fade
@@ -32,7 +32,7 @@ Some potential issues are directly apparent:
 
 ## Department of Education Data
 
-Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to relevant variables, we have 51 in total. For an idea of how large this data-set is, here are some variables:
+Our data-set is pulled from the US Department of Education. After combining our two target data-sets for desirable variables, we have approximately three thousand variables. Reducing to relevant variables, we have 52 in total. For an idea of how large this data-set is, here are some variables:
 
 - In-state and Out-of-state tuition rates.
 
@@ -114,17 +114,9 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
 ## Variable Selection
 
 - Chose $48$ predictors
-  - Chose to drop 4 more columns of reduced dataset.
+  - Chose to drop 4 more predictors.
   - Looking to drop highly correlated predictors in general.
-- We omit them here, and will explain only those relevent in our final model.
-
-## Model Candidates
-
-- A full model with all no higher order or interaction terms.
-
-- A reduced model, with selected degree 1 and 2 terms based on influence.
-
-- A hand-built model, with degree 1 and 2 terms based on parsimony and subject knowledge.
+- We omit them here, and will explain only those relavent in our final model.
 
 ## First Model - The Full Model
 
@@ -162,7 +154,7 @@ where here we selected the seven variables from the most influential of our list
 
 - For the hand-built model, we have an $R^2$ of $0.1153$ and an AIC of $-326418.7$.
 
-  - Note that lower AIC is better, but when we cannot compare AIC when we transform the outcome variable (as was done ahead of time here).
+  - The AIC here is off because we needed to perform a Box-Cox transform for this model to be reasonable.
 
 - All required Box-Cox transformations, and all had other issues with underlying assumptions.
 
@@ -207,8 +199,6 @@ Our variables consist of:
 - Undergraduate ethnicity percentages
 
 - Death Rate after 8 years 💀🪦
-
-- And more.
 
 ## Fitted Values vs Residuals
 
@@ -258,5 +248,3 @@ As previously stated, our model achieved:
 - More careful inclusion of most common majors awarded at each institution
 
   - Surveying of second and third most common majors, as well as exactly how common those majors are.
-
-# Questions
