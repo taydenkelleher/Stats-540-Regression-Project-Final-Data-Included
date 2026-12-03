@@ -14,7 +14,7 @@ editor: visual
 
 # The Big Question
 
-"If we know where a person went to college, can we estimate their income in the shortly after graduation?"
+"If we know where a person went to college, can we estimate their income in the short-term after graduation?"
 
 ## Predicting Median Income
 
