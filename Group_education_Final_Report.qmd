@@ -1,7 +1,7 @@
 ---
 title: "STAT 440/540 Final Project Report"
 author: "Daniel Havens, Ayden Kelleher, Douglas roth"
-date: "2025-12-04"
+date: "2025-12-03"
 format:
   pdf:
     toc: true
@@ -29,7 +29,7 @@ This question allows us to give a way of telling students, hiring committees, an
 
 Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, however, we limited ourselves to a much smaller subset of variables for final model, as many of these variables.
 
-For reproducability, we load our data below and include a set seed. We also center our data, as we include higher order terms for several predictors with inherently high values. TODO: Move code down here...
+For reproducability, we load our data below and include a set seed. We also center our data, as we include higher order terms for several predictors with inherently high values.
 
 ```{r}
 library(knitr)
@@ -124,8 +124,6 @@ We now move on to checking our regression assumptions. We handle them one at a t
 
 Given the nature of the data, there is no possible room for any structural autocorrelation. This is because these are separate institutions, and while some branch campuses may see some cross-over from their corresponding main-campuses, this will not be a structure of the data as a whole, and will instead occur sporatically.
 
-TODO: Maybe add a time series plot here?
-
 ### Normality of Residuals
 
 Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. However, we begin by examining a QQ-plot of our data beforehand.
@@ -195,6 +193,21 @@ This did, in fact, fix many of our underlying issues with the normality of the r
 
 ### Homoskedasticity of Residuals
 
+To test for heteroskedasticity, we begin by plotting our residuals against our fitted values for a general idea of how our data looks.
+
+```{r}
+#| label: fitted_v_residuals
+#| fig-cap: "Fitted Values v.s. Residuals"
+#| fig-cap-location: bottom
+
+plot(bc_model$fitted.values, bc_model$residuals, 
+     xlab = "Fitted Values", 
+     ylab = "Residuals", 
+     main = "Fitted Values vs Residuals")
+```
+
+Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoskedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
+
 ### Lack of Multicollinearity
 
 - Data cleaning and preprocessing decisions (justify)
@@ -253,7 +266,3 @@ knitr::kable(digits = 3)
 #| label: session-info
 sessionInfo()
 ```
-
-# Appendices
-
-- Extended tables/figures, data dictionary, additional models
