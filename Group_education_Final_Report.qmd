@@ -150,7 +150,7 @@ Given the nature of the data, there is no possible room for any structural autoc
 
 ### Normality of Residuals
 
-Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. However, we begin by examining a QQ-plot of our data beforehand.
+Here, normality of residuals is a very real concern. We suspect this is because income data such as this is strongly right skewed, as earnings tend to be. As such, we highly suspect that a box-cox transform of our output would mitigate deviations from our assumptions for linear regression. However, we begin by examining a QQ-plot of our data beforehand.
 
 ```{r}
 #| label: QQ-Plot-pre-transform
@@ -213,7 +213,7 @@ qqnorm(bc_model$residuals)
 qqline(bc_model$residuals)
 ```
 
-This did, in fact, fix many of our underlying issues with the normality of the residuals. There are still issues with the normality, but this is functional enough for our current model TODO: Ayden, check this and fix wording here if needed.
+This helped mitigate our issues with non normality in the residuals, since the qqplot shows empirical ordered residuals are much closer to the theoretical residuals, but there is still a deviation from normality. Since linear models are robust against nonnormal residuals, especially minor deviations from non normality with very large datasets, we will deem this good enough and carry on. 
 
 ### Homoskedasticity of Residuals
 
@@ -295,7 +295,7 @@ ggplot(vif_df, aes(x = reorder(Predictor, VIF), y = VIF)) +
 
 ```
 
-Here, we can see that SAT scores for both math and critical reading do have inflated VIF scores, alongside percentage of students who completed their studies within eight years at their original institution. Given the nature of SAT scores, we suspect that some potential multicollinearity may be occurring due to university selection process, as a natural artifact of the admissions process. However, we do not feel that this is strong enough reason to suspect stronger than usual multicollinearity for these variables. Similarly, for percentage of students completing their studies within eight years, while this will very realistically have overlap with over variables, it also accounts for student graduation rate, which can have a significant impact on median income. As such, we also struggle to remove it, as regardless of overlap with other variables, our subject knowledge tells us that it still adds a reasonable amount explanatory power here. TODO: Double check that these explanations sound reasonable.
+Here, we can see that SAT scores for both math and critical reading do have inflated VIF scores, alongside percentage of students who completed their studies within eight years at their original institution. Given the nature of SAT scores, we suspect that some potential multicollinearity may be occurring due to university selection process, as a natural artifact of the admissions process. However, we do not feel that this is strong enough reason to suspect stronger than usual multicollinearity for these variables. Similarly, for percentage of students completing their studies within eight years, while this will very realistically have overlap with over variables, it also accounts for student graduation rate, which can have a significant impact on median income. As such, we also struggle to remove it, as regardless of overlap with other variables, our subject knowledge tells us that it still adds a reasonable amount explanatory power here. 
 
 # Results
 
