@@ -193,6 +193,7 @@ This did, in fact, fix many of our underlying issues with the normality of the r
 
 ### Homoskedasticity of Residuals
 
+
 To test for heteroskedasticity, we begin by plotting our residuals against our fitted values for a general idea of how our data looks.
 
 ```{r}
@@ -209,12 +210,46 @@ plot(bc_model$fitted.values, bc_model$residuals,
 Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoskedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
 
 ### Lack of Multicollinearity
+=======
+Multicolinearity.
+
+```{r,echo=F, error=F, message=F}
+library(ggplot2)
+library(reshape2)
+library(dplyr)
+library(MASS)
+data <- read.csv("final_data.csv")
+cor_matrix <- cor(data %>%
+                    dplyr::select(where(is.numeric)),
+                    use = "pairwise.complete.obs")
+
+cor_long <- melt(cor_matrix)%>%
+  filter(as.integer(Var1) < as.integer(Var2))
+
+ggplot(cor_long, aes(Var1, Var2, fill = value)) +
+  geom_tile() +
+  scale_x_discrete(position = "top") +
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    limits = c(-1, 1)
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 0, size = 6),
+    axis.text.y = element_text(size = 6),
+    axis.title = element_blank()
+  ) +
+  coord_fixed()
+```
 
 - Data cleaning and preprocessing decisions (justify)
 
 - Modeling strategy
 
-- Assumptions for OLS and how you assessed them
+- Assumptions for OLS and how you assessed the
 
 # Results
 
