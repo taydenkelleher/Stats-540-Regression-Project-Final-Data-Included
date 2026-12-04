@@ -278,6 +278,11 @@ ggplot(vif_df, aes(x = reorder(Predictor, VIF), y = VIF)) +
 
 ```
 
+
+
+
+
+
 - Data cleaning and preprocessing decisions (justify)
 
 - Modeling strategy
