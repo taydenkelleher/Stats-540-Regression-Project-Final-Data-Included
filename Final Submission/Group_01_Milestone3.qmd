@@ -1,0 +1,497 @@
+---
+title: "Advanced Models (Project Milestone 3, Group 001)"
+format: pdf
+authors : "Ayden Kelleher, Daniel Havens, and Douglas Roth"
+editor: visual
+---
+
+## Code and Data Access for the Instructor/Grader
+
+Code and data for this project may be found on the project's GitHub page:
+
+<https://github.com/taydenkelleher/Stats-540-Regression-Project-Final-Data-Included>
+
+This .qmd file in particular is labeled as Advanced_Models.qmd, with the revised version matching the established naming standards being turned in on Canvas, as per project requirements.
+
+The data for this project is found in the same GitHub repository under the file name final_data.csv.
+
+## Load packages
+
+```{r}
+library(tidyverse)
+library(dplyr)
+library(car)
+library(MASS)
+library(car)
+
+# Including my traditional diagnostics package...  See the following for details:
+# https://statacumen.com/teach/ADA1/help/Erhardt_R_Install.html
+# The usual function call here is e_plot_lm_diagnostics(df, sw_plot_set = "simple")
+if ((requireNamespace("erikmisc", quietly = TRUE)) == FALSE) {
+  remotes::install_github("erikerhardt/erikmisc")
+}
+library(erikmisc)
+
+# Set seed for reproducability.
+set.seed(6979)
+```
+
+## Load the Data
+
+```{r}
+#Load the data
+ed_data <- read.csv("final_data.csv")
+
+#Remove entries without median debt reported, and
+# turn it into numerical data.
+ed_data <- ed_data |> subset(DEBT_MDN != "PS")
+ed_data$DEBT_MDN <- as.numeric(ed_data$DEBT_MDN)
+
+# Clean up all factors which were imported as integers.
+ed_data$CONTROL.x <- as.factor(ed_data$CONTROL.x)
+ed_data$REGION <- as.factor(ed_data$REGION)
+ed_data$HIGHDEG <-as.factor(ed_data$HIGHDEG)
+ed_data$PREDDEG <- as.factor(ed_data$PREDDEG)
+ed_data$NUMBRANCH <- as.factor(ed_data$NUMBRANCH)
+ed_data$MAIN.x <-as.factor(ed_data$MAIN.x)
+ed_data$SCH_DEG <- as.factor(ed_data$SCH_DEG)
+
+# Turn all numeric data that got read as strings
+# back into numerical data, changing NA values to
+# zero for simplicity.
+cols_to_convert <- c(
+  "DEATH_YR8_RT",
+  "COMP_ORIG_YR8_RT",
+  "COMP_4YR_TRANS_YR8_RT",
+  "PELL_COMP_4YR_TRANS_YR8_RT",
+  "PELL_WDRAW_ORIG_YR8_RT",
+  "NOPELL_WDRAW_ORIG_YR8_RT",
+  "NOT1STGEN_COMP_4YR_TRANS_YR2_RT",
+  "FIRSTGEN_COMP_ORIG_YR2_RT",
+  "DEBT_MDN",
+  "CREDDESC",
+  "DEBT_ALL_STGP_ANY_MEAN",
+  "BBRR1_FED_UG_DFLT"
+)
+
+new_ed_data <- ed_data %>%
+  mutate(across(all_of(cols_to_convert), ~ {
+    x <- suppressWarnings(as.numeric(.x))
+    replace(x, is.na(x), 0)
+  }))
+
+# Now center our data. Since our original data had many character columns that should have been numeric, we must use the new_ed_data
+centered_ed_data <- new_ed_data
+numeric_cols <- sapply(centered_ed_data, is.numeric)
+centered_ed_data[numeric_cols] <- lapply(centered_ed_data[numeric_cols],
+                                         scale, scale = FALSE)
+normalized_ed_data <- new_ed_data %>%
+  mutate(across(where(is.numeric), ~as.vector(scale(.))))
+rm(numeric_cols) #bruh why
+```
+
+## 1. Multiple regression models (10 pts)
+
+At least two candidate models with several predictors are fit. Coefficients are interpreted correctly, holding the other predictors fixed. Categorical predictors are coded and interpreted correctly.
+
+### Model 1
+
+Our first model is going to be the full model using the raw data for increased interpretability, minus four predictors, `CITY`, which we mostly just kept because it could be fun to look at the projected earnings later, and `CREDDESC`, which is entirely zeros, meaning we cannot use it. The last predictor we removed was `OPEID6`, which is the unique identifier for each college, which we wanted to remove so if colleges change over time, our models adjust more, rather than hardcoding the mean for each college. The last predictor we removed was `CONTROL.x`, which is exactly the same as `CONTROL.y` but coded as integers rather than the categorical variable. The last variable we got rid of was `TUITFTE` since it was causing infinite `vif`, due to it being identical to other `TUITFTE.x`. We still have 48 other predictors, so we are not lacking predictors.
+
+Our model will look like this $$Y_{ij}=\beta_0+\sum_{i=1}^{48} \beta_j X_{ij} + \epsilon_{ij}$$
+
+To interpret a few of the predictors, we have the beta value associated with `ADM_RATE_ALL` is `2.903e+03`, which means that if the normalized admission rate of the school you went to increases by 1, holding all else equal, then the median earnings of a student from that schools median income increases by `2.903e+03`. Note it is more applicable to say if the school acceptance rate of the school you attended increases by 1 percent (.01), then the predicted income of a graduate is `2.903`.
+
+Another predictor to interpret is the beta value associated with `DEBT_MDN`, or the median original amount of the loan principal upon entering repayment of the school, which is `-1.460e-01`. Thus we have for every additional dollar of debt the median of your school, then the median earnings of the median earnings of graduates working and not enrolled 4 year after completing decreases by `.146`.
+
+The last predictor we will interpret is the beta value associated with `CONTROL.y`, which is Control of institution, either public, private nonprofit, or private for profit. Since this is a categorical variable, it gets dummy coded. A beta value associated with `CONTROL.yPrivate, nonprofit` of `1.111e+03  5.100e+03` tells us that the median earnings of a graduates 4 years after graduating a private, nonprofit university is `1.111e+03` more than median earnings of graduates 4 years after graduating a Private for profit school. And a beta value associated with `CONTROL.yPublic` of `1.082e+03` tells us the median earnings of a graduates 4 years after graduating a public university is `1.082e+03` more than median earnings of graduates 4 years after graduating a Private for profit school.
+
+```{r}
+model_1 <- lm(EARN_MDN_4YR ~ .-CITY-CREDDESC-OPEID6-CONTROL.x-TUITFTE, data = new_ed_data)
+summary(model_1)
+```
+
+### Model 2
+
+Our next model is a more refined model, only using the statistically significant terms, along with statistically significant interaction terms.
+
+#### Polynomial Terms
+
+The way we chose these terms is we would fit models and try different interaction and polynomial terms, and if there statistically significant predictors, we would keep them, and if not, we would remove them and try something else. For terms with very small p-values, which tell us given $\beta=0$, what is the probability that our data is at least this spread out, is very small, meaning the null model is likely wrong and there is some relationship, we chose to fit some polynomial terms, including `C150_4_WHITE` and `UGDS_WHITE`, both degree 2 to help with interpretability and because higher order polynomial terms were not as statistically significant.
+
+`C150_4_WHITE` is Completion rate for first-time, full-time students at four-year institutions (150% of expected time to completion) for white students. Completing college is likely a good predictor of earnings after college, so it makes sense this term is statistically significant, and it could be nonlinear. We had 4 versions of the `C150_4` terms, and chose the completion rate for white students because it had the smallest p value in the full model.
+
+We did a similar thing for `UGDS_WHITE`, which is the proportion of students that are white. We suspected that the data was nonlinear, and wanted to investigate it as a polynomial.
+
+#### Interaction Terms
+
+We also looked at a few interaction terms. The `PCIP51` and `PCIP52` terms are "Percentage of degrees awarded in Health Professions And Related Programs" and "Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services." Our "full" model had 4 of these terms, out of the 52 our data-set had. The two we chose had the most statistical significance, but we suspected that they interacted since other degrees exist, and degree type likely impacts earnings, so we are measuring other degrees.
+
+Another group of interaction terms we got was `AVGFACSAL`, `DEBT_ALL_STGP_ANY_MEAN`, and `DEBT_MDN`, which are average faculty salary, Average Stafford and Grad PLUS loan debt disbursed at all institutions, and The median original amount of the loan principal upon entering repayment. All of these terms were statistically significant, and we were curious if they interacted, and if so how much they interacted, since staff salary may correlate with increased costs and higher debt. We were also curious how mean debt interacted with median debt, since mean is more impacted by heavy tails and we wanted some way to measure distribution of student debt.
+
+This gives us the following models:
+
+$$ \begin{aligned} \hat{Y} ={}& 4.940 \times 10^3 - 6.271 \times 10^3 X_1 + 4.897 \times 10^3 X_2 \\ &- 1.674 \times 10^5 X_3 - 7.406 \times 10^4 X_4 \\ &+ 1.910 \times 10^4 X_5 + 1.449 \times 10^4 X_6 \\ &- 2.592 \times 10^5 X_7 - 1.404 \times 10^5 X_8 \\ &+ 1.240 \times 10^{-1} X_9 + 1.603 X_{10} \\ &- 4.528 \times 10^{-1} X_{11} + 5.050 \times 10^{-2} X_{12} \\ &+ 2.316 \times 10^4 X_{13} + 4.876 \times 10^4 X_{14} \\ &+ 2.988 \times 10^4 X_{15} + 2.031 \times 10^4 X_{16} \\ &+ 2.130 \times 10^3 X_{17} - 6.292 \times 10^1 X_{18} \\ &+ 9.834 \times 10^1 X_{19} \\ &+ 4.034 \times 10^4 X_5 X_6 \\ &- 9.998 \times 10^{-5} X_{10} X_{11} \\ &- 8.150 \times 10^{-5} X_{10} X_{12} \\ &+ 2.350 \times 10^{-5} X_{11} X_{12} \\ &+ 6.686 \times 10^6 X_{14} X_{15} \\ &+ 1.510 \times 10^{-1} X_{18} X_{19} \end{aligned} $$
+
+#### 
+
+#### Interpretation
+
+To interpret what a few of these values mean, we have the beta value associate with `ADM_RATE_ALL` is `4.897e+03`. Since this is not a part of any interaction terms or polynomial terms, we know that if the admission rate of the college increased by 1 percent, then the predicted Median earnings of graduates working and not enrolled 4 year after completing would increase `48.97`.
+
+The beta value associated with `DEBT_MDN` is `-1.891e-01`, which means that the linear component of the `DEBT_MDN` is `-1.891e-01`.
+
+The beta value associated with `AVGFACSAL:DEBT_MDN`, the interaction between these two predictors is `-8.150e-05` which means the slope of `DEBT_MDN` increases by `-8.150e-05` for every increase of `AVGFACSAL` by 1, and vice versa. The beta value associated with `DEBT_ALL_STGP_ANY_MEAN:DEBT_MDN` is `2.350e-05`, which means that the slope of `DEBT_ALL_STGP_ANY_MEAN` increases by `2.350e-05` for every increase of 1 in `DEBT_MDN`, and vice versa.
+
+We did not have any categorical variables in this to interpret for this model.
+
+```{r}
+model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+summary(model_2)
+```
+
+### Model 3
+
+```{r}
+# Find the lm for the unshifted data, so we can get a boxcox model.
+model_3_unshifted <- lm(
+  EARN_MDN_4YR ~ (TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL)^2
+  + PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
+  data = ed_data
+)
+# Generate boxcox model, and show plot.  Then, transform data.
+bc3 <- boxcox(model_3_unshifted)
+#bc3
+bc3$x[which.max(bc3$y)]
+m3_transformed_data = ed_data
+# Apply boxcox transform.
+m3_transformed_data$EARN_MDN_4YR = ((ed_data$EARN_MDN_4YR^bc3$x[which.max(bc3$y)] - 1)/bc3$x[which.max(bc3$y)])
+# Do some cleaning up.
+rm(model_3_unshifted)
+rm(bc3)
+# Now center the data.
+centered_m3_data <- m3_transformed_data
+numeric_cols <- sapply(m3_transformed_data, is.numeric)
+centered_m3_data[numeric_cols] <- lapply(centered_m3_data[numeric_cols],
+                                         scale, scale = FALSE)
+rm(numeric_cols)
+# And finally, generate the actual model and give the summary.
+model_3 <- lm(
+  EARN_MDN_4YR ~ (TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL)^2
+  + PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
+  data = centered_m3_data
+)
+summary(model_3)
+```
+
+For our third, model, we took a more hand-built approach. We included in-state tuition fee, institution type (public, private non-profit, or private for-profit), and admission rate, as well as all degree two interaction terms between these; predicted degree accomplishment, highest degree achieved, completion rate, median debt, and the interaction term between completion rate and institution admission rate.
+
+Preemptively, we examine the Box-Cox plot, and find that a transform of the data is needed. This is backed up by the QQ-plot not being very linear, and the histogram of residuals not following a normal distribution, although we do not include those here as they do not directly relate to the final model. After this transform, we center our data to eliminate non-essential contributions of interaction and polynomial terms with the base variables. Here, we do not pick a convenient value inside our confidence interval, as our confidence interval is so narrow that there are no particularly nice values inside of it.
+
+After this transform, we label our variables as follows: $Y$ as our transformed and centered version of four-year median earnings, $X_1$ as our centered in-state tuition, $X_2$ as our indicator for being a private nonprofit institution, $X_3$ as our indicator for being a private for-profit institution, $X_4$ as our centered admission rate as a decimal, $X_5$ as our indicator for predicted degree, $X_6$ and $X_7$ as our indicators for the various options of highest degree offered (master's and doctoral), $X_8$ as our centered graduation rate, and $X_9$ as our centered median debt. This gives us the following model:
+
+$$ Y = 10^{-3} ( -7.157+ 2.425 \cdot 10^{-4} X_1 -4.087 X_2 + 0.7901 X_3 - 4.019 X_4 + 1.016 X_5 + 7.124 X_6 \\
++ 8.216 X_7 + 3.905 X_8 - 2.851 \cdot 10^{-5} - 1.368 \cdot 10^{-4} X_1 X_2 - 5.906 \cdot 10^{-4} X_1 X_3 \\
+- 7.555 \cdot 10^{-5} X_1 X_4 + 5.558 X_2 X_4 + 5.190 X_3 X_4 - 6.031 X_4 X_8 )$$
+
+Here, we factor the $10^{-3}$ term out to save space.
+
+To interpret this model, we begin by noting that in this model, the values of $Y$ are rather small, due both to the Box-Cox transform and the centering. As such, we go in with the knowledge that each variable is, itself, going to be rather small.
+
+For the intercept, $-7.157 \cdot 10^{-3}$, we know that this is the contribution to $Y$ in the case that a school is numerically average, with each of our indicators as zero. This is notably not the same as being an average university. The indicated $p$-value shows that this is likely zero.
+
+For the coefficient of $X_1$, the in-state tuition, is $2.425 \cdot 10^{-7}$. The smaller coefficient here makes sense, as in-state tuition tend to be measured in thousands of dollars. The interpretation here is that the direct (linear) contribution of in-state tuition is approximately $2.425 \cdot 10^{-7}$, meaning that the higher the in-state tuition of a university, the higher your median income four years after graduation will be. The $p$-value of this coefficient is low, indicating that it is very likely non-zero.
+
+For the coefficient of $X_2$, we find that for private nonprofit institutions, the transformed and centered median income decreases by $4.087 \cdot 10^{-3}$. The $p$-value for this coefficient is also low, similar to the above, indicating that it is likely non-zero.
+
+For the coefficient of $X_3$, we find that for private for-profit institutions, the expected contribution to the transformed and adjusted median income increases by $7.901 \cdot 10^{-4}$. From the associated $t$-test and $p$-value, we know that this is very likely to actually be zero.
+
+For the coefficient of $X_4$, we find that for every $1$ your decimal expression of acceptance rate increases from the mean national acceptance rate, the transformed and shifted four-year median income after graduation goes down by $4.019 \cdot 10^{-3}$. For a more readable interpretation, the more selective an institution, the higher the median pay is likely to be four years after graduation. The associated $t$-test tells us that this effect is significant, and that the coefficient is almost certainly not zero.
+
+Similar interpretations are available for the remaining variables. However, following the discussion after class with the instructor, they are omitted here due to our already excessive number of variables, so as to keep this write-up to a readable length.
+
+## 2. Interactions and polynomial terms (10 pts)
+
+At least one interaction or polynomial term is considered, with a reason for it. It is tested (for example, a partial F test or a test) and the result is stated. An interaction plot or fitted-curve plot is included where relevant. A well-reasoned term that turns out not to help still earns full credit.
+
+### Model 1
+
+There are no interaction terms with this model. The full model is just meant to compare and interpret everything against each other. Therefore there is no interaction terms to allow for easy interpret ability. Additional interaction terms would unnecessarily complicate the model.
+
+### Model 2
+
+To test if the polynomial and interaction terms are significant, we will train reduced models that have everything except the polynomial or interaction term. Then we will use the `anova` function to compute a partial F test. After doing that, we see that each term is significant.
+
+### Model 2
+
+To test if the polynomial and interaction terms are significant, we will train reduced models that have everything except the polynomial or interaction term. Then we will use the `anova` function to compute a partial F test. After doing that, we see that each term is significant.
+
+#### C150_WHITE, Degree 2 Polynomial Term
+
+One variable that had a small p value in the full model was `C150_WHITE`, which is Completion rate for first-time, full-time students at four-year institutions (150% of expected time to completion) for white students. There were some other `C150` terms, including pooled term, and categories for black and hispanic students. These other terms were not super significant, so were looked to drop some of the variables, but wanted to keep some nonlinear information from the variable, so we decided to add a degree 2 polynomial term. After doing a partial f test, we have a p value of `0.000417`, which suggests the linear model does not explain everything.
+
+```{r}
+model_2_reduced <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+(C150_4_WHITE) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT) + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+print(anova(model_2_reduced, model_2))
+rm(model_2_reduced)
+```
+
+#### UGDS_WHITE Variable, Degree 2 Polynomial Term
+
+`UGDS_WHITE`, which represents Total share of enrollment of undergraduate degree-seeking students who are white, is similar to `C150_WHITE`. There are other UGDS terms, the nominal UGDS and specific ones for black and hispanic students, but again the `UGDS_WHITE` had the smallest p value in the model, and we wanted to drop variables, but not lose nonlinear data, so we added a polynomial term. After running a partial f test, we get that the p value is `3.394e-08` which suggests the polynomial terms explains real variation in the data.
+
+```{r}
+model_2_reduced <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + UGDS_WHITE + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+print(anova(model_2_reduced, model_2))
+rm(model_2_reduced)
+```
+
+#### Interaction of PCIP51 and PCIP52
+
+For these terms, they represent Percentage of degrees awarded in Health Professions And Related Programs and Percentage of degrees awarded in Business, Management, Marketing, And Related Support Services respectively. Again, we have 50 other terms of this style representing share of degrees awarded by other departments. We wanted this to be interpretable, but to include some of the nonlinear information in the data. After computing a partial f test, we get a p-value of `0.0004809`, which suggests our interaction term represents a real interaction in the data.
+
+```{r}
+model_2_reduced <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52) + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+print(anova(model_2_reduced, model_2))
+rm(model_2_reduced)
+```
+
+#### Interaction of AVGFACSAL, DEBT_ALL_STGP_ANY_MEAN, and DEBT_MDN
+
+AVGFACSAL is average faculty salary, DEBT_ALL_STGP_ANY_MEAN is Average Stafford and Grad PLUS loan debt disbursed at all institutions, and The median original amount of the loan principal upon entering repayment at the institution. All of these likely correlate to higher costs of schooling which could impact career earnigns, and we wanted to see how they interact with each other. Computing a partial f test, we get a p value of `2.2e-16` which suggests our interaction has real effects on the data.
+
+```{r}
+model_2_reduced <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN) + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+print(anova(model_2_reduced, model_2))
+rm(model_2_reduced)
+```
+
+#### Interaction of DEATH_YR8_RT and PELL_COMP_4YR_TRANS_YR8_RT
+
+DEATH_YR8_RT is Percent died within 8 years at original institution and PELL_COMP_4YR_TRANS_YR8_RT represents Percent of students who received a Pell Grant at the institution and who transferred to a 4-year institution and completed within 8 years. Death rate likely correlates with other things that correlate to worse education, and being elegible for Pell Grant also likely correlates with these confounders that make completing education more difficult. We were curious if these had any real interaction. After completing a partial f test, we got a p value of `0.000884` which suggests the interaction is statistically significant.
+
+```{r}
+model_2_reduced <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT) + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+print(anova(model_2_reduced, model_2))
+rm(model_2_reduced)
+```
+
+#### Interaction of SATVRMID and SATMTMID
+
+The last interaction term we used was between the two SAT scores. In EDA, we observed these two variables are strongly correlated with each other, but in the full model they were strongly correlated with each other. Thus we wanted to do see what the interaction was and what would happen. After running a partial f test, we get that a p value of `0.0001664` which suggest the interaction is real. One other potential explaination is that this is bascially a squared term for SAT scores, since the SAT scores are so strongly correlated and SAT scores predict earning of graduates.
+
+```{r}
+model_2_reduced <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID) ,data=centered_ed_data)
+print(anova(model_2_reduced, model_2))
+rm(model_2_reduced)
+```
+
+### Model 3
+
+Here, we include degree two interaction terms between in-state tuition, institution type, and admission rate. This is because the effect of in-state tuition can be mitigated by private institutions waiving tuition, in-state tuition can often be waived by higher admittance requirements (reflected by admission rate), and institution type and admission rate together can tell us how selective the institution is, often indicating how well perceived the institution is in the job market.
+
+There is also room for C150_4 to have interaction terms with practically every other variable present, as drop-out rate is a very useful indicator of median pay after graduation. Given the nature of graduation rate and admittance criteria, they will likely have interaction in that the more strict the admittance criteria, the higher the graduation rate will likely be. As such, we try to account for how this effects pay by including an interaction term.
+
+The remaining items: median debt, predicted degree, and highest degree received, all indicate base-line requirements for most students at these institutions, and help us account for what the average student at these institutions look like.
+
+Similar ANOVA models to those found above are included below.
+
+#### Interaction of TUITIONFEE_IN and CONTROL.x
+
+```{r}
+model_3_reduced <- lm(
+  EARN_MDN_4YR ~ TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL + 
+  TUITIONFEE_IN:ADM_RATE_ALL + CONTROL.x:ADM_RATE_ALL +
+  PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
+  data = centered_m3_data
+)
+anova(model_3_reduced, model_3)
+rm(model_3_reduced)
+```
+
+#### Interaction of TUITIONFEE_IN and ADM_RATE_ALL
+
+```{r}
+model_3_reduced <- lm(
+  EARN_MDN_4YR ~ TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL + 
+  TUITIONFEE_IN:CONTROL.x + CONTROL.x:ADM_RATE_ALL +
+  PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
+  data = centered_m3_data
+)
+anova(model_3_reduced, model_3)
+rm(model_3_reduced)
+```
+
+#### Interaction of CONTROL.x and ADM_RATE_ALL
+
+```{r}
+model_3_reduced <- lm(
+  EARN_MDN_4YR ~ TUITIONFEE_IN + CONTROL.x + ADM_RATE_ALL + 
+  TUITIONFEE_IN:CONTROL.x + TUITIONFEE_IN:ADM_RATE_ALL +
+  PREDDEG + HIGHDEG + C150_4 + C150_4:ADM_RATE_ALL + DEBT_MDN,
+  data = centered_m3_data
+)
+anova(model_3_reduced, model_3)
+rm(model_3_reduced)
+```
+
+## 3. Diagnostics (10 pts)
+
+Residual plots and checks for the model’s assumptions are shown. Outliers, influential points, or multicollinearity (VIF) are examined. The report says what the checks found, even if nothing was wrong.
+
+### Model 1
+
+#### Testing for Homoscedasticity
+
+One of the assumptions for linear regression is that we have equal variance from the model. This means if we were to plot fitted values versus residuals, we should get equal spread from zero. However, after plotting that, we can see that as our predicted value gets larger, so does the variance. Thus we have evidence against our assumption of equal variance. We can confirm this by running Brown Forsythe test, which gives us a p-value of `2.2e-16`, which suggests it is unlikely our data has equal variance. This suggests a transformation of our outcome variable may be useful.
+
+```{r}
+plot(fitted.values(model_1), residuals(model_1))
+leveneTest(residuals(model_1) ~ (fitted.values(model_1) > median(fitted.values(model_1))))
+```
+
+#### Uncorrelated Observations
+
+To test if our observations are independent, we will plot residuals versus index. After doing that, we have equal spread. All of our data comes from the same year, and we don't have observations of the same thing over a few years, so we shouldn't have to worry about autocorrelation.
+
+```{r}
+plot(residuals(model_1))
+```
+
+#### Normality
+
+To test normality, we will begin by plotting the qqplot. If our data is normally distributed, then our data should fit the qqline very well. However, we can see out data does not, and with the size of our dataset, it is extremely unlikely our residuals are normally distributed.
+
+```{r}
+qqnorm(summary(model_1)$residuals)
+qqline(summary(model_1)$residuals)
+```
+
+#### Multicollinearity
+
+The last thing we want to look for is collinearity. When predictors are correlated alot, variance increases. We can measure this by using variance inflation factor.
+
+```{r}
+print(vif(model_1))
+```
+
+### Model 2
+
+Since the assumptions for linear regression are the same for each model, we will run the same tests
+
+#### Testing for Homoscedasticity
+
+One of the assumptions for linear regression is that we have equal variance from the model. This means if we were to plot fitted values versus residuals, we should get equal spread from zero. However, after plotting that, we can see that as our predicted value gets larger, so does the variance. Thus we have evidence against our assumption of equal variance. We can confirm this by running Brown Forsythe test, which gives us a p-value of `2.2e-16`, which suggests it is unlikely our data has equal variance. This suggests a transformation of our outcome variable may be useful, such as box cox or log transformation.
+
+```{r}
+plot(fitted.values(model_2), residuals(model_2))
+leveneTest(residuals(model_2) ~ (fitted.values(model_2) > median(fitted.values(model_2))))
+```
+
+#### Testing for normality
+
+One of the assumptions in regression is normally distributed errors. We will test this by plotting the qqline and qqplot. If our residuals are normally distributed, they should follow the line. If non-normal, they will deviate from it. And since our data-set is so large, it is very unlikely this many points sampled from a normal distribution are this far off normally distributed. This again suggests some transformation of outcome variables, like box cox.
+
+```{r}
+qqnorm(summary(model_2)$residuals)
+qqline(summary(model_2)$residuals)
+```
+
+#### Multicollinearity
+
+To test for multicollinearity, we will calculate the vif. Using the rough calculation of a variance inflation factor of 10 or larger suggests significant correlation between predictors, we see that happens in a few locations; `C150_4_WHITE` polynomial terms, the 2 different SAT scores having a vif score of around 20 each, though their interaction term only had a vif of 3, and we will take note of `DEATH_YR8_RT` having a vif of `9.978195` and `DEATH_YR8_RT:PELL_COMP_4YR_TRANS_YR8_RT` having a vif of `9.093520`.
+
+```{r}
+print(vif(model_2))
+```
+
+### Model 3
+
+#### Multicollinearity
+
+We know that by selection of our variables, none of our predictors are perfectly multicollinear, as we removed all of the perfectly or (nearly perfectly) multicollinear predictors in a prior part of the project. However, there are several variables which do have inflated VIF measurements, and thus are under suspicion for multicollinearity. Specifically, our in-state tuition, the type of school (public, private nonprofit, or private for-profit), the interaction terms between those two, and the interaction term between school type and admission rate. To some degree, inflated VIF for interaction terms is expected, however, these values are extremely high. Between these measurements and the associated $p$-values in the model fit, we have reason to remove some, if not most, of these in a revised model. However, as the purpose of this comparison is to see what makes a good model, we continue examining this model rather than a reduced model.
+
+```{r}
+vif(model_3)
+```
+
+#### Testing for Homoscedasticity
+
+Given our fitted vs residuals plot, we see some indications of heteroskedasticity, in particular, the tendency for residuals to have a slightly more positive value on average, with those having negative values being less dense. Additionally, performing the Brown-Forsythe test gives us a $p$-value of $7.603 \cdot 10^{-7}$, so Brown-Forsythe concludes that it is unlikely our data has equal variance.
+
+```{r}
+leveneTest(residuals(model_3) ~ (fitted.values(model_3) > median(fitted.values(model_3))))
+plot(fitted.values(model_3), residuals(model_3), main = "Residuals vs Fitted", xlab = "Fitted", ylab = "Residuals")
+```
+
+#### Residuals
+
+Our residuals roughly follow a normal distribution, as established both by our residuals density plot, and our QQ-plot. Our QQ-plot does have some poorly behaved data points at the lower end, however, given the nature of QQ-plots, this is not particularly of concern. As further note for normality of residuals, we did perform a box-cox transform on this model, so the data should be especially well behaved.
+
+```{r}
+qqnorm(summary(model_3)$residuals)
+qqline(summary(model_3)$residuals, col = "red")
+
+plot(density(residuals(model_3)), main = "Density Plot of Residuals", xlab = "Residuals")
+curve(dnorm(x, mean = mean(residuals(model_3)), sd = sd(residuals(model_3))), 
+      col = "red", lty = 2, add = TRUE)
+legend("topright", legend = c("Residual Density", "Normal Curve"), 
+       col = c("black", "red"), lty = c(1, 2))
+```
+
+#### Autocorrelation of Data
+
+Autocorrelation of data is not a concern here, as this data was all collected within a single year. Furthermore, this data is all gathered from disparate institutions, so this further establishes independence from a design perspective.
+
+#### Outliers and Influential Points
+
+For outliers and influential points, we do find that there are several points with relatively high Cook's Distance, and some with relatively high Cook's Distance with a moderately high leverage. However, given the size of our data-set, we do not believe these are of particular concern. It would, to some extent, be even more odd if there were no such outliers. It is worth noting, however, that some of these more extreme Cook Distance measures are mollified by the Box-Cox transformation we performed earlier. However, we certainly have no reason or motivation to remove these outliers from the existing data.
+
+```{r}
+plot(model_3, which = 4)
+plot(model_3, which = 5)
+```
+
+## 4. Model selection and justification (10 pts)
+
+Candidate models are compared with a stated criterion (adjusted $R^2$, AIC, BIC, $C_p$, or an F test). The final model is chosen and the choice is justified in words. Note: STAT 540 groups: deeper selection justification In addition to the above, a 540 group compares at least three candidate models using at least two different criteria. Where the criteria disagree, the report explains why and says what the group traded off (fit against parsimony, or prediction against interpretation). Award 10 only if this is done. This is part of the criterion, not extra points.
+
+### Model Selection
+
+The two benchmarks we will use to measure how well our models perform are `R^2` and `AIC`.
+
+#### R squared
+
+```{r}
+summary(model_1)$r.sq
+summary(model_2)$r.sq
+summary(model_3)$r.sq
+```
+
+Looking at our models, we see model 1, the full linear model with no interaction or polynomial terms explains `0.2051042` proportion of variation from mean, model 2 explains slightly more variation from the mean at `0.2139218`, and model 3 explains `0.1152715` proportion of the variation from the mean. This tells us looking at polynomial and interaction terms does explain a meaningful amount of variation from the mean. This also suggests that model 3 cut useful terms.
+
+#### AIC
+
+```{r}
+extractAIC(model_1)[2]
+extractAIC(model_2)[2]
+extractAIC(model_3)[2]
+```
+
+Looking at AIC, which is a measure of how much information is lost when reducing models with a penalty for more complex models we get that the best model is model 3, with models 1 and 2 about the same as each other with model 2 slighly smaller than model 1. This suggests that model 3 explains much of the data with way less predictors/interaction/polynomial terms.
+
+#### Selected Model and Justification
+
+After looking at these measures, we conclude that model 2 is in general a better model. It has the lower AIC (with model 3 having a negative AIC due to lack of predictive power), and it also has the highest $R^2$ value, by nearly a full percentage point.
+
+However, as model 2 failed several key assumptions of a linear model, it does need to be slightly reworked. In particular, we need to perform a Box-Cox transformation to fix several key assumptions with the residuals.
+
+## 5. Integration and reproducibility (10 pts)
+
+The report builds on Milestone 2 and responds to its feedback. The submission is a rendered PDF named Group_XX_Milestone3.pdf, with code visible, a seed set, and sessionInfo() present.
+
+## For Diagnostics and Reproducibility:
+
+```{r}
+sessionInfo()
+```
