@@ -25,17 +25,22 @@ In this context, and moving forward, we denote $Y$ for median four-year income p
 
 This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
 
-```{r, echo=F, error=F, message=F}
+# Data and Methods
+
+Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, however, we limited ourselves to a much smaller subset of variables for final model, as many of these variables.
+
+For reproducability, we load our data below and include a set seed. We also center our data, as we include higher order terms for several predictors with inherently high values. TODO: Move code down here...
+
+```{r}
 library(knitr)
 library(car)
 library(broom)
 library(MASS)
 library(performance)
 library(ggplot2)
-theme_set(theme_classic(base_size = 6))
 
-# Pull and then center the data.
-data <- read.csv("final_data.csv")
+set.seed(123)
+centered_ed_data <- read.csv("final_data.csv")
 cols_to_convert <- c(
   "DEATH_YR8_RT",
   "COMP_ORIG_YR8_RT",
@@ -50,23 +55,18 @@ cols_to_convert <- c(
   "DEBT_ALL_STGP_ANY_MEAN",
   "BBRR1_FED_UG_DFLT"
 )
-centered_ed_data <- data |>
+
+centered_ed_data <- centered_ed_data |>
   dplyr::mutate(across(all_of(cols_to_convert), ~ {
     x <- suppressWarnings(as.numeric(.x))
-    replace(x, is.na(x), 0)
-  }))
+    replace(x, is.na(x), 0)}))
 numeric_cols <- sapply(centered_ed_data, is.numeric)
-centered_ed_data[numeric_cols] <- lapply(centered_ed_data[numeric_cols],
-                                         scale, scale = FALSE)
-centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR
-
-rm(data)
+centered_ed_data[numeric_cols] <- 
+  lapply(centered_ed_data[numeric_cols],
+         scale, scale = FALSE)
 rm(numeric_cols)
+centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR
 ```
-
-# Data and Methods
-
-Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, however, we limited ourselves to a much smaller subset of variables for final model, as many of these variables
 
 ## Data Dictionary
 
@@ -126,7 +126,7 @@ TODO: Maybe add a time series plot here?
 
 ### Normality of Residuals
 
-Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. The box-cox plot, as given below, agrees with this assessment.
+Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. The box-cox plot, as given below, agrees with this assessment. TODO: Decide if we should hide these code chunks, or move them somewhere earlier.
 
 ```{r, echo=F, error=F, message=F}
 # Prep the raw model for our figure below...
