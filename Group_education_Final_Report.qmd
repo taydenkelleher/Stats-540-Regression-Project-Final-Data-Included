@@ -100,9 +100,11 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `AVGFACSAL`, the average faculty salary per month (in USD), denoted in models as $X_8$.
 
-- `DEBT_ALL_STGP_ANY_MEAN`, TODO
+- `DEBT_ALL_STGP_ANY_MEAN`, Direct Subsidized and Unsubsidized Loans (also known as
 
-- `DEBT_MDN`, the median debt (in USD) among students upon entering their repayment period, denoted in models as $X_{10}$.
+  Stafford Loans) 6 combined with Graduate Direct PLUS loans for all graduates where loans originated at any institution the student studied at.
+
+- `_MDN`, the median debt (in USD) among students upon entering their repayment period, denoted in models as $X_{10}$.
 
 - `COMP_ORIG_YR8_RT`, the percentage of students who completed within $8$ years at the original institution, denoted in models as $X_{11}$.
 
