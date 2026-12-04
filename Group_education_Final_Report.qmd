@@ -21,17 +21,111 @@ Here, we are focused on answering the following question: Given information abou
 
 Given data about an individual's degree-granting institution, can we predict their median income four-years after graduation?
 
-In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y$ as the Box-Cox transformed version of this variable.
+In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as their centered versions.
 
 This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
 
-# Methods
+```{r, echo=F, error=F, message=F}
+library(knitr)
+library(car)
+library(broom)
+library(MASS)
+library(performance)
 
-Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis.
+# Pull and then center the data.
+data <- read.csv("final_data.csv")
+cols_to_convert <- c(
+  "DEATH_YR8_RT",
+  "COMP_ORIG_YR8_RT",
+  "COMP_4YR_TRANS_YR8_RT",
+  "PELL_COMP_4YR_TRANS_YR8_RT",
+  "PELL_WDRAW_ORIG_YR8_RT",
+  "NOPELL_WDRAW_ORIG_YR8_RT",
+  "NOT1STGEN_COMP_4YR_TRANS_YR2_RT",
+  "FIRSTGEN_COMP_ORIG_YR2_RT",
+  "DEBT_MDN",
+  "CREDDESC",
+  "DEBT_ALL_STGP_ANY_MEAN",
+  "BBRR1_FED_UG_DFLT"
+)
+centered_ed_data <- data |>
+  dplyr::mutate(across(all_of(cols_to_convert), ~ {
+    x <- suppressWarnings(as.numeric(.x))
+    replace(x, is.na(x), 0)
+  }))
+numeric_cols <- sapply(centered_ed_data, is.numeric)
+centered_ed_data[numeric_cols] <- lapply(centered_ed_data[numeric_cols],
+                                         scale, scale = FALSE)
+centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR
 
-- Data set source is stated, likely paired with the data dictionary. Include units.
+# Apply Box-Cox
+final_data <- centered_ed_data
+
+model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+bc2 <- boxcox(model_2, plotit = F) # Move this to where we need it, and remove plotit=F.
+lambda <- bc2$x[bc2$y==max(bc2$y)]
+
+final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
+
+rm(bc2)
+rm(model_2)
+rm(data)
+rm(numeric_cols)
+rm(centered_ed_data)
+```
+
+# Data and Methods
+
+Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, however, we limited ourselves to a much smaller subset of variables for final model, as many of these variables
+
+## Data Dictionary
+
+Our variables for the final model are as follows, with all time-windows given being relative to the average student's first date of admittance, unless otherwise specified: (TODO: check units (USD or 1K USD for some of these))
+
+- `EARN_MDN_4YR`, the median four-year earnings (in USD) after graduation of individuals who attended that institution, denoted in models as $Y$.
+
+- `MAIN.x`, the indicator variable to denote if a campus was a main campus or not. This is $0$ for non-main-campuses, and $1$ for main-campuses. This is denoted in models as $X_1$.
+
+- `ADM_RATE_ALL`, the admission rate for all affiliated campuses, denoted in models as $X_2$.
+
+- `C150_4_WHITE`, the graduation-rate of white traditional students, denoted in models as $X_3$.
+
+- `PCIP51`, the percentage of students in a health-science related field, denoted in models as $X_4$.
+
+- `PCIP52`, the percentage of students in a business related field, denoted in models as $X_5$.
+
+- `UGDS_WHITE`, the percentage of undergraduate students who are white, denoted in models as $X_6$.
+
+- `INEXPFTE`, the instructional expenditure per full-time-equivalent student (measured in USD/FTE Student), denoted in models as $X_7$.
+
+- `AVGFACSAL`, the average faculty salary per month (in USD), denoted in models as $X_8$.
+
+- `DEBT_ALL_STGP_ANY_MEAN`, TODO
+
+- `DEBT_MDN`, the median debt (in USD) among students upon entering their repayment period, denoted in models as $X_{10}$.
+
+- `COMP_ORIG_YR8_RT`, the percentage of students who completed within $8$ years at the original institution, denoted in models as $X_{11}$.
+
+- `DEATH_YR8_RT`, the percentage of students at this institution who died within $8$ years.
+
+- `PELL_COMP_4YR_TRANS_YR8_RT`, the percentage of students who are both a Pell Grant recipient, and who transferred to a four-year institution and completed within eight years, denoted in models as $X_{13}$.
+
+- `NOPELL_WDRAW_ORIG_YR8_RT`, the percentage of students who did not receive a Pell Grant and withdrew from this institution within eight years, denoted in models as $X_{14}$.
+
+- `DISTANCE`, TODO
+
+- `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as
+
+- `SATMTMID`, the median SAT mathematics test scores at the institution, denoted in models as
+
+## Cleaning and Preprocessing
+
+As is the nature of a data set of this size, many of the institutions chose not to report all of the data which we are using. Given the especially high volume of institutions, as this is government data, we opted to remove all institutions (TODO: Check with Ayden about this) which did not report all of our requisite data. The only exception to this policy is in variables which allow a "did not report" option, in which case the data was left as-is.
+
 - Data cleaning and preprocessing decisions (justify)
+
 - Modeling strategy
+
 - Assumptions for OLS and how you assessed them
 
 # Results
@@ -39,16 +133,15 @@ Our data is taken from the United States Department of Education's College Score
 - Final model specification and fitted equation
 
 ```{r}
-# label: fit-final
-# example refit; replace with your chosen model
-# m_final <- lm(y ~ x1 + x2 + x3, data = dat)
+#| label: fit-final
+m_final <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2, data=final_data)
 ```
 
 ```{r}
-# label:tbl-final
-# tbl-cap: "Final model coefficients with 95% CIs."
-# broom::tidy(m_final, conf.int = TRUE) |>
-#   knitr::kable(digits = 3)
+#| label:tbl-final
+#| tbl-cap: "Final model coefficients with 95% CIs."
+broom::tidy(m_final, conf.int = TRUE) |>
+knitr::kable(digits = 3)
 ```
 
 ## Diagnostics and Robustness
@@ -57,9 +150,9 @@ Our data is taken from the United States Department of Education's College Score
 - Sensitivity (alternative functional forms, outlier handling, train/test split)
 
 ```{r}
-# label:fig-final-diags
-# fig-cap: "Diagnostics for the final model."
-# performance::check_model(m_final)
+#| label:fig-final-diags
+#| fig-cap: "Diagnostics for the final model."
+performance::check_model(m_final)
 ```
 
 # Discussion
