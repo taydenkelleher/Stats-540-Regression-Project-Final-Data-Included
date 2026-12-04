@@ -31,6 +31,8 @@ library(car)
 library(broom)
 library(MASS)
 library(performance)
+library(ggplot2)
+theme_set(theme_classic(base_size = 6))
 
 # Pull and then center the data.
 data <- read.csv("final_data.csv")
@@ -58,20 +60,8 @@ centered_ed_data[numeric_cols] <- lapply(centered_ed_data[numeric_cols],
                                          scale, scale = FALSE)
 centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR
 
-# Apply Box-Cox
-final_data <- centered_ed_data
-
-model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
-bc2 <- boxcox(model_2, plotit = F) # Move this to where we need it, and remove plotit=F.
-lambda <- bc2$x[bc2$y==max(bc2$y)]
-
-final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
-
-rm(bc2)
-rm(model_2)
 rm(data)
 rm(numeric_cols)
-rm(centered_ed_data)
 ```
 
 # Data and Methods
@@ -122,7 +112,50 @@ Our variables for the final model are as follows, with all time-windows given be
 
 ## Cleaning and Preprocessing
 
-As is the nature of a data set of this size, many of the institutions chose not to report all of the data which we are using. Given the especially high volume of institutions, as this is government data, we opted to remove all institutions (TODO: Check with Ayden about this) which did not report all of our requisite data. The only exception to this policy is in variables which allow a "did not report" option, in which case the data was left as-is.
+As is the nature of a data set of this size, many of the institutions chose not to report all of the data which we are using. Given the especially high volume of institutions, as this is government data, we opted to remove all institutions (TODO: Check with Ayden about this) which did not report all of our requisite data. The only exception to this policy is in variables which natively allow a "did not report" option, in which case the data was left as-is, with the did not report option indicated.
+
+Our strategy for modeling was (TODO: Ayden, this one's on you....)
+
+## Regression Assumptions
+
+We now move on to checking our regression assumptions. We handle them one at a time, in order of how severely we need to make changes for each.
+
+### Autocorrelation
+
+Given the nature of the data, there is no possible room for any structural autocorrelation. This is because these are separate institutions, and while some branch campuses may see some cross-over from their corresponding main-campuses, this will not be a structure of the data as a whole, and will instead occur sporatically.
+
+TODO: Maybe add a time series plot here?
+
+### Normality of Residuals
+
+Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. The box-cox plot, as given below, agrees with this assessment.
+
+```{r, echo=F, error=F, message=F}
+# Prep the raw model for our figure below...
+raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+```
+
+```{r}
+#| label: boxcox-plot
+#| fig-cap: "Box-Cox Plot"
+#| fig-cap-location: top
+
+bc2 <- boxcox(raw_model_2)
+```
+
+```{r, echo=F, error=F, message=F}
+# Apply the transform to the model.
+lambda <- bc2$x[bc2$y==max(bc2$y)]
+final_data <- centered_ed_data
+final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
+rm(bc2)
+rm(raw_model_2)
+rm(centered_ed_data)
+```
+
+### Homoskedasticity of Residuals
+
+### Lack of Multicollinearity
 
 - Data cleaning and preprocessing decisions (justify)
 
@@ -134,13 +167,22 @@ As is the nature of a data set of this size, many of the institutions chose not 
 
 - Final model specification and fitted equation
 
+Our final model is as given by the table below:
+
 ```{r}
 #| label: fit-final
-m_final <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2, data=final_data)
+m_final <- lm(
+  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2) +
+    (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2) + INEXPFTE
+  + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 
+  + COMP_ORIG_YR8_RT + (DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT)^2 
+  + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+  + (SATVRMID + SATMTMID)^2, data = final_data
+)
 ```
 
 ```{r}
-#| label:tbl-final
+#| label: tbl-final
 #| tbl-cap: "Final model coefficients with 95% CIs."
 broom::tidy(m_final, conf.int = TRUE) |>
 knitr::kable(digits = 3)
@@ -152,9 +194,9 @@ knitr::kable(digits = 3)
 - Sensitivity (alternative functional forms, outlier handling, train/test split)
 
 ```{r}
-#| label:fig-final-diags
+#| label: fig-final-diags
 #| fig-cap: "Diagnostics for the final model."
-performance::check_model(m_final)
+# performance::check_model(m_final)
 ```
 
 # Discussion
