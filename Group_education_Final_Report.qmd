@@ -325,6 +325,8 @@ Y^* = \beta_0 &+ \beta_1 X_1^* + \beta_2 X_2^* + \ldots + \beta_{17} X_{17}^* + 
 
 Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $X_i$ variables (that is, $X_i^* = X_i - \bar{X_i}$).
 
+Just for completeness, to interpret the predictors without any interaction terms, and increase in $X_i$ by $1$, will lead to an increase of our transformed outcome variable, $\frac{Y_i^{-.3434}}{-.3434}$ where $Y$ is median earnings.
+
 ## Diagnostics and Robustness
 
 - Residual plots, influence, multicollinearity (VIF), nonlinearity checks
