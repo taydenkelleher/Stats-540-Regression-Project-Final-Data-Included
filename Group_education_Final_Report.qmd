@@ -123,7 +123,7 @@ For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the co
 
 We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant.
 
-We suspected that the things that make 
+One variable we didn't want to get rid of 
 
 DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT
 
@@ -298,7 +298,7 @@ Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $
 ```{r}
 #| label: fig-final-diags
 #| fig-cap: "Diagnostics for the final model."
-# performance::check_model(m_final)
+# performance::check_model(m_final) # we are getting errors
 ```
 
 # Discussion
