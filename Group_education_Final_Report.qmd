@@ -125,7 +125,8 @@ We suspected that some things that cost money might have interaction terms. We t
 
 One variable we didn't want to get rid of death rate. We thought it was a good catchall for disadvantages in society. We were curious how it interacted with other catchalls for disadvantages in society, so we looked at its interaction with completion rate of people with pell grants after transferring to a 4 year institution. The partial F test is ` 0.000884`.
 
-The last interaction term we have is SAT math and SAT critical reading test scores. These two variables were strongly correlated. We were debating doing a linear combination of these, or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial $F$ test, we got a p value of 0.0001664, shown in the advanced models, and decided to keep it. 
+The last interaction term we have is SAT math and SAT critical reading test scores. These two variables were strongly correlated. We were debating doing a linear combination of these, or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial $F$ test, we got a p value of 0.0001664, shown in the advanced models, and decided to keep it.
+
 ## Regression Assumptions
 
 We now move on to checking our regression assumptions. We handle them one at a time, in order of how severely we need to make changes for each.
@@ -326,6 +327,9 @@ Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $
 #| label: fig-final-diags
 #| fig-cap: "Diagnostics for the final model."
 # performance::check_model(m_final) # we are getting errors
+
+plot(m_final)
+car::residualPlots(m_final)
 ```
 
 # Discussion
