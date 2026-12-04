@@ -102,7 +102,7 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `NOPELL_WDRAW_ORIG_YR8_RT`, the percentage of students who did not receive a Pell Grant and withdrew from this institution within eight years, denoted in models as $X_{14}$.
 
-- `DISTANCE`, TODO
+- `DISTANCE`, Indicates whether a programs are only available via distance.
 
 - `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as
 
