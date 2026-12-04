@@ -112,18 +112,17 @@ Our variables for the final model are as follows, with all time-windows given be
 
 ## Cleaning and Preprocessing
 
+From these 52 variables, created many iterated models using the significant terms. First, we fitted the full simple linear model. `R` gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping.
 
-From these 52 variables, created many iterated models using the significant terms. First, we fitted the full simple linear model. `R` gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping. 
+We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones.
 
-We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. 
+For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white.
 
-For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. 
-
-`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields. 
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields.
 
 We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant.
 
-We suspected that the things that make 
+We suspected that the things that make
 
 DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT
 
@@ -204,7 +203,6 @@ This did, in fact, fix many of our underlying issues with the normality of the r
 
 ### Homoskedasticity of Residuals
 
-
 To test for heteroskedasticity, we begin by plotting our residuals against our fitted values for a general idea of how our data looks.
 
 ```{r}
@@ -220,8 +218,8 @@ plot(bc_model$fitted.values, bc_model$residuals,
 
 Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoskedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
 
-### Lack of Multicollinearity
-=======
+# Lack of Multicollinearity
+
 Multicolinearity.
 
 ```{r,echo=F, error=F, message=F}
@@ -303,12 +301,21 @@ Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $
 
 # Discussion
 
-- Substantive takeaways; limitations; external validity
-- Ethical considerations and fairness (if relevant)
+This analysis makes it clear that modeling median income data given educational data is, in general, quite complicated, at least with this data-set. The large number of variables needed for requisite explanatory power makes reltaively well-fitting parsimonious models difficult, if not impossible, to fit. On top of this, the high volume of the data, on top of the high volume of possible predictors, made finding candidate models rather cumbersome.
+
+Additionally, the extremely high volume of data also made it unrealistic to perform a number of rigorous tests for criteria such as heteroskedasticity, due to the power of such tests TODO: someone who remembers the less powerful tests give some commentary here. This means that we are forced to rely on visual inspection and other similar methods to evaluate several of our criteria. And, of course, this is to say nothing of predictor selection from the original data-set, for which multicollinearity would quickly become a concern as you work your way through the extensive list of variables.
+
+TODO: External validity?
+
+Should one be willing to consider a model with more variables, it would be possible to address ethical concerns about this model utilizing only ratios pertaining to white students. As it stands, this was chosen due to how minorities in the United States are generally structured at universities, with minorities almost always consisting of those who are non-white (with several exceptional uniersities such as UNM having non-white majorities). This means that by including the variables for white students, we inherently address non-white students as a single homogeneous group, when this is not the case. To this effect, it would possibly alleviate ethical concerns if similar predictors and interaction terms to those for white students were included for each ethnicity that the data-set tracks, however, this would also raise concerns with multicollinearity in our predictors.
 
 ## Conclusion
 
-- What you learned; what you would do next with more time/data
+- Explain what we learned.
+
+Given more time, and much more reasonably, more computational power, doing a more exhaustive search of candidate models could be extremely helpful. This would likely consist of both a manual search for possible predictor variables, as well as an automated search through several possible full models for more parsimonious reduced models.
+
+Given more detailed data, a slightly better fit for the model may theoretically be possible. However, significant improvement to the model through more data is unlikely due to the already high number of observations. This is especially true given that incomplete data in selected variables accounts for a relatively small proportion of our reporting institutions for this data-set.
 
 ## References
 
