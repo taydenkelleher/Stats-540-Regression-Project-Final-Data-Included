@@ -21,7 +21,7 @@ Here, we are focused on answering the following question: Given information abou
 
 Given data about an individual's degree-granting institution, can we predict their median income four-years after graduation?
 
-In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as their centered versions.
+In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y^*$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as $X_i^*$ for their centered versions.
 
 This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
 
@@ -92,23 +92,23 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `DEBT_ALL_STGP_ANY_MEAN`, Direct Subsidized and Unsubsidized Loans (also known as
 
-  Stafford Loans) 6 combined with Graduate Direct PLUS loans for all graduates where loans originated at any institution the student studied at.
+  Stafford Loans) 6 combined with Graduate Direct PLUS loans for all graduates where loans originated at any institution the student studied at, denoted in our models as $X_9$.
 
-- `_MDN`, the median debt (in USD) among students upon entering their repayment period, denoted in models as $X_{10}$.
+- `DEBT_MDN`, the median debt (in USD) among students upon entering their repayment period, denoted in models as $X_{10}$.
 
 - `COMP_ORIG_YR8_RT`, the percentage of students who completed within $8$ years at the original institution, denoted in models as $X_{11}$.
 
-- `DEATH_YR8_RT`, the percentage of students at this institution who died within $8$ years.
+- `DEATH_YR8_RT`, the percentage of students at this institution who died within $8$ years, denoted in our models as $X_{12}$.
 
 - `PELL_COMP_4YR_TRANS_YR8_RT`, the percentage of students who are both a Pell Grant recipient, and who transferred to a four-year institution and completed within eight years, denoted in models as $X_{13}$.
 
 - `NOPELL_WDRAW_ORIG_YR8_RT`, the percentage of students who did not receive a Pell Grant and withdrew from this institution within eight years, denoted in models as $X_{14}$.
 
-- `DISTANCE`, Indicates whether a programs are only available via distance.
+- `DISTANCE`, Indicates whether a programs are only available via distance TODO (include details for what each indicator value is), denoted in models as $X_{15}$.
 
-- `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as
+- `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as $X_{16}$
 
-- `SATMTMID`, the median SAT mathematics test scores at the institution, denoted in models as
+- `SATMTMID`, the median SAT mathematics test scores at the institution, denoted in models as $X_{17}$.
 
 ## Cleaning and Preprocessing
 
@@ -135,8 +135,8 @@ Here, normality of residuals is a very real concern. This is because income data
 
 
 raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x
-    + ADM_RATE_ALL + poly(C150_4_WHITE,2)
-    + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2)
+    + ADM_RATE_ALL + poly(C150_4_WHITE,2, raw = T)
+    + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2, raw = T)
     + INEXPFTE
     + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2
     + COMP_ORIG_YR8_RT
@@ -177,8 +177,8 @@ rm(raw_model_2)
 rm(centered_ed_data)
 
 bc_model <- lm(
-  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2) +
-    (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2) + INEXPFTE
+  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2, raw = T) +
+    (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2, raw = T) + INEXPFTE
   + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 
   + COMP_ORIG_YR8_RT + (DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT)^2 
   + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
@@ -234,6 +234,15 @@ rm(bc_model)
 broom::tidy(m_final, conf.int = TRUE) |>
 knitr::kable(digits = 3)
 ```
+
+This gives us a model of the following form:
+
+$$\begin{aligned}
+Y^* = \beta_0 &+ \beta_1 X_1^* + \beta_2 X_2^* + \ldots + \beta_{17} X_{17}^* + \beta_{3,3} (X_3^*)^2 + \beta_{6,6}(X_6^*)^2 + \beta_{4,5} X_4^* X_5^* \\
+&+ \beta_{8,9} X_8^* X_9^* + \beta_{8,10} X_8^* X_{10}^* + \beta_{9,10} X_9^* X_{10}^* + \beta_{12,13} X_{12}^* X_{13}^* + \beta_{16,17} X_{16}^* X_{17}^*
+\end{aligned}$$
+
+Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $X_i$ variables (that is, $X_i^* = X_i - \bar{X_i}$).
 
 ## Diagnostics and Robustness
 
