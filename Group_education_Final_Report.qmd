@@ -19,12 +19,15 @@ editor: visual
 
 Here, we are focused on answering the following question: Given information about an individuals institution, can we predict the likely salary of such an individual shortly after graduation? To put it precisely, in terms of our data set:
 
-- Research question is clearly stated, along with $Y$.
-- States why the question matters, as well as who cares about the answer.
+Given data about an individual's degree-granting institution, can we predict their median income four-years after graduation?
 
-@college_scorecard
+In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y$ as the Box-Cox transformed version of this variable.
+
+This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
 
 # Methods
+
+Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis.
 
 - Data set source is stated, likely paired with the data dictionary. Include units.
 - Data cleaning and preprocessing decisions (justify)
