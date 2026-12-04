@@ -72,7 +72,7 @@ centered_ed_data$EARN_MDN_4YR <- read.csv("final_data.csv")$EARN_MDN_4YR
 
 ## Data Dictionary
 
-Our variables for the final model are as follows, with all time-windows given being relative to the average student's first date of admittance, unless otherwise specified: (TODO: check units (USD or 1K USD for some of these))
+Our variables for the final model are as follows, with all time-windows given being relative to the average student's first date of admittance, unless otherwise specified: 
 
 - `EARN_MDN_4YR`, the median four-year earnings (in USD) after graduation of individuals who attended that institution, denoted in models as $Y$.
 
@@ -106,7 +106,9 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `NOPELL_WDRAW_ORIG_YR8_RT`, the percentage of students who did not receive a Pell Grant and withdrew from this institution within eight years, denoted in models as $X_{14}$.
 
-- `DISTANCE`, Indicates whether a programs are only available via distance TODO (include details for what each indicator value is), denoted in models as $X_{15}$.
+- `DISTANCE`, Indicates whether a programs are only available via distance, 0	Field of study not reported to IPEDS, 1	No credentials in this field of study may be fully completed via distance education, 2	At least one, but not all credentials in this field of study may be fully completed via distance education, 3	All credentials in this field of study may be fully completed via distance education, denoted in models as $X_{15}$.
+
+
 
 - `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as $X_{16}$
 
@@ -341,7 +343,7 @@ car::residualPlots(m_final)
 
 This analysis makes it clear that modeling median income data given educational data is, in general, quite complicated, at least with this data-set. The large number of variables needed for requisite explanatory power makes relatively well-fitting parsimonious models difficult, if not impossible, to fit. On top of this, the high volume of the data, on top of the high volume of possible predictors, made finding candidate models rather cumbersome.
 
-Additionally, the extremely high volume of data also made it unrealistic to perform a number of rigorous tests for criteria such as heteroskedasticity, due to the power of such tests TODO: someone who remembers the less powerful tests give some commentary here. This means that we are forced to rely on visual inspection and other similar methods to evaluate several of our criteria. And, of course, this is to say nothing of predictor selection from the original data-set, for which multicollinearity would quickly become a concern as you work your way through the extensive list of variables.
+Additionally, the extremely high volume of data also made it unrealistic to perform a number of rigorous tests for criteria such as heteroskedasticity, due to the power of such tests, very modest differences in variance will lead to very significant test statistics. This means that we are forced to rely on visual inspection and other similar methods to evaluate several of our criteria. And, of course, this is to say nothing of predictor selection from the original data-set, for which multicollinearity would quickly become a concern as you work your way through the extensive list of variables.
 
 Of our three candidate models (see milestone 3 for an analysis of these), we selected this model due to it's better fit compared to our more parsimonious model as determined by $R^2$-values. On the other hand, this model was selected over candidate model one due to having both significantly fewer terms, but also a higher number of meaningful interaction terms. This also happened to make this model a better fit for our data over model one, and induce a better AIC score. However, this the parsimony of the model was a significant factor in this choice of model on top of those other criteria.
 
