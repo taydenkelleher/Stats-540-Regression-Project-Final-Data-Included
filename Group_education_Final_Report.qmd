@@ -65,7 +65,7 @@ centered_ed_data[numeric_cols] <-
   lapply(centered_ed_data[numeric_cols],
          scale, scale = FALSE)
 rm(numeric_cols)
-centered_ed_data$EARN_MDN_4YR <- data$EARN_MDN_4YR
+centered_ed_data$EARN_MDN_4YR <- read.csv("final_data.csv")$EARN_MDN_4YR
 ```
 
 ## Data Dictionary
@@ -128,11 +128,32 @@ TODO: Maybe add a time series plot here?
 
 ### Normality of Residuals
 
-Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. The box-cox plot, as given below, agrees with this assessment. TODO: Decide if we should hide these code chunks, or move them somewhere earlier.
+Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. However, we begin by examining a QQ-plot of our data beforehand.
+
+```{r}
+#| label: QQ-Plot-pre-transform
+#| fig-cap: "QQ-Plot Before Transformation"
+#| fig-cap-location: bottom
+
+
+raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x
+    + ADM_RATE_ALL + poly(C150_4_WHITE,2)
+    + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2)
+    + INEXPFTE
+    + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2
+    + COMP_ORIG_YR8_RT
+    + (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2
+    + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+    + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+qqnorm(raw_model_2$residuals)
+qqline(raw_model_2$residuals)
+
+```
+
+Given this plot, we do indeed see serious signs of non-normal residuals. As such, we do consider a Box-Cox transform as a remedial measure. The box-cox plot, as given below, agrees with this assessment.
 
 ```{r, echo=F, error=F, message=F}
 # Prep the raw model for our figure below...
-raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2) + INEXPFTE + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 + COMP_ORIG_YR8_RT+ (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2 + NOPELL_WDRAW_ORIG_YR8_RT+ DISTANCE + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
 ```
 
 ```{r}
@@ -143,15 +164,34 @@ raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x  + ADM_RATE_ALL+poly(C150_4_WHITE,2) + (PC
 bc2 <- boxcox(raw_model_2)
 ```
 
-```{r, echo=F, error=F, message=F}
-# Apply the transform to the model.
+As such, we perform our box-cox transformation, and view an updated QQ-Plot, to see how much this changed the distribution. It is worth noting that here, as our confidence interval for $\lambda$ is so small, we do directly take the optimal $\lambda$-value, rather than finding a value which is nice inside of our confidence interval for $\lambda$.
+
+```{r}
+#| label: QQ-Plot-post-transform
+#| fig-cap: "QQ-Plot After Transformation"
+#| fig-cap-location: bottom
+
 lambda <- bc2$x[bc2$y==max(bc2$y)]
 final_data <- centered_ed_data
 final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
 rm(bc2)
 rm(raw_model_2)
 rm(centered_ed_data)
+
+bc_model <- lm(
+  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2) +
+    (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2) + INEXPFTE
+  + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 
+  + COMP_ORIG_YR8_RT + (DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT)^2 
+  + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+  + (SATVRMID + SATMTMID)^2, data = final_data
+)
+
+qqnorm(bc_model$residuals)
+qqline(bc_model$residuals)
 ```
+
+This did, in fact, fix many of our underlying issues with the normality of the residuals. There are still issues with the normality, but this is functional enough for our current model TODO: Ayden, check this and fix wording here if needed.
 
 ### Homoskedasticity of Residuals
 
@@ -171,14 +211,8 @@ Our final model is as given by the table below:
 
 ```{r}
 #| label: fit-final
-m_final <- lm(
-  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2) +
-    (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2) + INEXPFTE
-  + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 
-  + COMP_ORIG_YR8_RT + (DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT)^2 
-  + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
-  + (SATVRMID + SATMTMID)^2, data = final_data
-)
+m_final <- bc_model
+rm(bc_model)
 ```
 
 ```{r}
