@@ -277,6 +277,7 @@ ggplot(vif_df, aes(x = reorder(Predictor, VIF), y = VIF)) +
   theme(legend.position = "none")
 
 ```
+SAT math and reading appear to both have very high VIF. COMP_ORIG_YR8_RT appears to also have a larger than normal VIF. 
 
 
 
