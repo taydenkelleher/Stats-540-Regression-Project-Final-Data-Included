@@ -106,7 +106,9 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `NOPELL_WDRAW_ORIG_YR8_RT`, the percentage of students who did not receive a Pell Grant and withdrew from this institution within eight years, denoted in models as $X_{14}$.
 
-- `DISTANCE`, Indicates whether a programs are only available via distance TODO (include details for what each indicator value is), denoted in models as $X_{15}$.
+- `DISTANCE`, Indicates whether a programs are only available via distance, 0	Field of study not reported to IPEDS, 1	No credentials in this field of study may be fully completed via distance education, 2	At least one, but not all credentials in this field of study may be fully completed via distance education, 3	All credentials in this field of study may be fully completed via distance education, denoted in models as $X_{15}$.
+
+
 
 - `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as $X_{16}$
 
