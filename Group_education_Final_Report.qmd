@@ -112,9 +112,20 @@ Our variables for the final model are as follows, with all time-windows given be
 
 ## Cleaning and Preprocessing
 
-As is the nature of a data set of this size, many of the institutions chose not to report all of the data which we are using. Given the especially high volume of institutions, as this is government data, we opted to remove all institutions (TODO: Check with Ayden about this) which did not report all of our requisite data. The only exception to this policy is in variables which natively allow a "did not report" option, in which case the data was left as-is, with the did not report option indicated.
 
-Our strategy for modeling was (TODO: Ayden, this one's on you....)
+From these 52 variables, created many iterated models using the significant terms. First, we fitted the full simple linear model. `R` gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping. 
+
+We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. 
+
+For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. 
+
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields. 
+
+We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant.
+
+We suspected that the things that make 
+
+DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT
 
 ## Regression Assumptions
 
