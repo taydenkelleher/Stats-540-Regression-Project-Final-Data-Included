@@ -193,7 +193,7 @@ This did, in fact, fix many of our underlying issues with the normality of the r
 
 ### Homoskedasticity of Residuals
 
-<<<<<<< Updated upstream
+
 To test for heteroskedasticity, we begin by plotting our residuals against our fitted values for a general idea of how our data looks.
 
 ```{r}
@@ -244,7 +244,6 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
   ) +
   coord_fixed()
 ```
->>>>>>> Stashed changes
 
 - Data cleaning and preprocessing decisions (justify)
 
