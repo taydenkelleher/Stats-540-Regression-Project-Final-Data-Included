@@ -213,7 +213,7 @@ qqnorm(bc_model$residuals)
 qqline(bc_model$residuals)
 ```
 
-This did, in fact, fix many of our underlying issues with the normality of the residuals. There are still issues with the normality, but this is functional enough for our current model TODO: Ayden, check this and fix wording here if needed.
+This helped mitigate our issues with non normality in the residuals, since the qqplot shows empirical ordered residuals are much closer to the theoretical residuals, but there is still a deviation from normality. Since linear models are robust against nonnormal residuals, especially minor deviations from non normality with very large datasets, we will deem this good enough and carry on. 
 
 ### Homoskedasticity of Residuals
 
