@@ -1,0 +1,375 @@
+---
+title: "STAT 440/540 Final Project Report"
+author: "Daniel Havens, Ayden Kelleher, Douglas roth"
+date: "2025-12-03"
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    geometry: margin=1in
+execute:
+  echo: true
+  warning: false
+  message: false
+bibliography: references.bib
+editor: visual
+---
+
+# Introduction
+
+Here, we are focused on answering the following question: Given information about an individuals institution, can we predict the likely salary of such an individual shortly after graduation? To put it precisely, in terms of our data set:
+
+Given data about an individual's degree-granting institution, can we predict their median income four-years after graduation?
+
+In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y^*$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as $X_i^*$ for their centered versions.
+
+This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
+
+# Data and Methods
+
+Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, however, we limited ourselves to a much smaller subset of variables for final model, as many of these variables.
+
+For reproducability, we load our data below and include a set seed. We also center our data, as we include higher order terms for several predictors with inherently high values.
+
+```{r}
+library(knitr)
+library(car)
+library(broom)
+library(MASS)
+library(performance)
+library(ggplot2)
+library(reshape2)
+library(dplyr)
+
+set.seed(123)
+centered_ed_data <- read.csv("final_data.csv")
+cols_to_convert <- c(
+  "DEATH_YR8_RT",
+  "COMP_ORIG_YR8_RT",
+  "COMP_4YR_TRANS_YR8_RT",
+  "PELL_COMP_4YR_TRANS_YR8_RT",
+  "PELL_WDRAW_ORIG_YR8_RT",
+  "NOPELL_WDRAW_ORIG_YR8_RT",
+  "NOT1STGEN_COMP_4YR_TRANS_YR2_RT",
+  "FIRSTGEN_COMP_ORIG_YR2_RT",
+  "DEBT_MDN",
+  "CREDDESC",
+  "DEBT_ALL_STGP_ANY_MEAN",
+  "BBRR1_FED_UG_DFLT"
+)
+
+centered_ed_data <- centered_ed_data |>
+  dplyr::mutate(across(all_of(cols_to_convert), ~ {
+    x <- suppressWarnings(as.numeric(.x))
+    replace(x, is.na(x), 0)}))
+numeric_cols <- sapply(centered_ed_data, is.numeric)
+centered_ed_data[numeric_cols] <- 
+  lapply(centered_ed_data[numeric_cols],
+         scale, scale = FALSE)
+rm(numeric_cols)
+centered_ed_data$EARN_MDN_4YR <- read.csv("final_data.csv")$EARN_MDN_4YR
+```
+
+## Data Dictionary
+
+Our variables for the final model are as follows, with all time-windows given being relative to the average student's first date of admittance, unless otherwise specified:
+
+- `EARN_MDN_4YR`, the median four-year earnings (in USD) after graduation of individuals who attended that institution, denoted in models as $Y$.
+
+- `MAIN.x`, the indicator variable to denote if a campus was a main campus or not. This is $0$ for non-main-campuses, and $1$ for main-campuses. This is denoted in models as $X_1$.
+
+- `ADM_RATE_ALL`, the admission rate for all affiliated campuses, denoted in models as $X_2$.
+
+- `C150_4_WHITE`, the graduation-rate of white traditional students, denoted in models as $X_3$.
+
+- `PCIP51`, the percentage of students in a health-science related field, denoted in models as $X_4$.
+
+- `PCIP52`, the percentage of students in a business related field, denoted in models as $X_5$.
+
+- `UGDS_WHITE`, the percentage of undergraduate students who are white, denoted in models as $X_6$.
+
+- `INEXPFTE`, the instructional expenditure per full-time-equivalent student (measured in USD/FTE Student), denoted in models as $X_7$.
+
+- `AVGFACSAL`, the average faculty salary per month (in USD), denoted in models as $X_8$.
+
+- `DEBT_ALL_STGP_ANY_MEAN`, Direct Subsidized and Unsubsidized Loans (also known as
+
+  Stafford Loans) 6 combined with Graduate Direct PLUS loans for all graduates where loans originated at any institution the student studied at, denoted in our models as $X_9$.
+
+- `DEBT_MDN`, the median debt (in USD) among students upon entering their repayment period, denoted in models as $X_{10}$.
+
+- `COMP_ORIG_YR8_RT`, the percentage of students who completed within $8$ years at the original institution, denoted in models as $X_{11}$.
+
+- `DEATH_YR8_RT`, the percentage of students at this institution who died within $8$ years, denoted in our models as $X_{12}$.
+
+- `PELL_COMP_4YR_TRANS_YR8_RT`, the percentage of students who are both a Pell Grant recipient, and who transferred to a four-year institution and completed within eight years, denoted in models as $X_{13}$.
+
+- `NOPELL_WDRAW_ORIG_YR8_RT`, the percentage of students who did not receive a Pell Grant and withdrew from this institution within eight years, denoted in models as $X_{14}$.
+
+- `DISTANCE`, Indicates whether a programs are only available via distance, 0 Field of study not reported to IPEDS, 1 No credentials in this field of study may be fully completed via distance education, 2 At least one, but not all credentials in this field of study may be fully completed via distance education, 3 All credentials in this field of study may be fully completed via distance education, denoted in models as $X_{15}$.
+
+- `SATVRMID`, the median SAT critical reading test scores at the institution, denoted in models as $X_{16}$
+
+- `SATMTMID`, the median SAT mathematics test scores at the institution, denoted in models as $X_{17}$.
+
+## Cleaning and Preprocessing
+
+As stated before, we got our data from the college Scorecard datasets from the US Department of Education. Specifically, we joined the Institution Level data with the Field of Study Data on the `OPEID6`, which is an identifier for institutions. This gave us a giant dataset of over 3000 columns and 200,000 observations. In addition, because different institutions record things differently, many of our observations were largely `NA`.
+
+First, we reduced the number of variables by choosing 52 predictors that seemed like they would have a real impact on potential earnings, with the restriction that they cannot all be more than 50 percent `NA` entries. For simplicity, we decided to drop all observations with any `NA` entries. This has the potential to add bias, since schools that do/don't record certain things may have a higher or lower median earning, but we decided it was out of the scope of the class, so we didn't factor it in.
+
+From these 52 variables, created many iterated models using the significant terms. First, we fitted the full simple linear model. `R` gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping.
+
+We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones.
+
+For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white.
+
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields.
+
+We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. We did the partial $F$ tests on the model with an unmodified outcome variable, because it was just for variable selection, and we built off the best performing model from the advanced modeling assignment.
+
+For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. The partial $F$ test for this polynomial term is 3.394e-08, done in the advanced modeling.
+
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields. The partial $F$ test for this interaction term is 0.0004809.
+
+We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial $F$ test had a p value of 2.2e-16. It should be mentioned that our dataset is so big, that add 3 variables that are super important, which is what our interactions might be, are likely to still be significant, but because the smallest p value we can get is 2.2e-16, we decided to keep it.
+
+One variable we didn't want to get rid of death rate. We thought it was a good catchall for disadvantages in society. We were curious how it interacted with other catchalls for disadvantages in society, so we looked at its interaction with completion rate of people with pell grants after transferring to a 4 year institution. The partial F test is `0.000884`
+
+The last interaction term we have is SAT math and SAT critical reading test scores. These two variables were strongly correlated. We were debating doing a linear combination of these, or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial $F$ test, we got a p value of 0.0001664, shown in the advanced models, and decided to keep it.
+
+The last interaction term we have is SAT math and SAT critical reading test scores. These two variables were strongly correlated. We were debating doing a linear combination of these, or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial $F$ test, we got a p value of 0.0001664, shown in the advanced models, and decided to keep it.
+
+## Regression Assumptions
+
+We now move on to checking our regression assumptions. We handle them one at a time, in order of how severely we need to make changes for each.
+
+### Autocorrelation
+
+Given the nature of the data, there is no possible room for any structural autocorrelation. This is because these are separate institutions, and while some branch campuses may see some cross-over from their corresponding main-campuses, this will not be a structure of the data as a whole, and will instead occur sporatically.
+
+### Normality of Residuals
+
+Here, normality of residuals is a very real concern. We suspect this is because income data such as this is strongly right skewed, as earnings tend to be. As such, we highly suspect that a box-cox transform of our output would mitigate deviations from our assumptions for linear regression. However, we begin by examining a QQ-plot of our data beforehand.
+
+```{r}
+#| label: fig-QQ-Plot-pre-transform
+#| fig-cap: "QQ-Plot Before Transformation"
+#| fig-cap-location: bottom
+
+
+raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x
+    + ADM_RATE_ALL + poly(C150_4_WHITE,2, raw = T)
+    + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2, raw = T)
+    + INEXPFTE
+    + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2
+    + COMP_ORIG_YR8_RT
+    + (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2
+    + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+    + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
+qqnorm(raw_model_2$residuals)
+qqline(raw_model_2$residuals)
+
+```
+
+Given the QQ-plot found in @fig-QQ-Plot-pre-transform, we do indeed see serious signs of non-normal residuals. As such, we do consider a Box-Cox transform as a remedial measure. The box-cox plot, as given below in @fig-boxcox-plot, agrees with this assessment.
+
+```{r}
+#| label: fig-boxcox-plot
+#| fig-cap: "Box-Cox Plot"
+#| fig-cap-location: top
+
+bc2 <- boxcox(raw_model_2)
+```
+
+As such, we perform our box-cox transformation, and view an updated QQ-Plot, to see how much this changed the distribution. It is worth noting that here, as our confidence interval for $\lambda$ is so small, we do directly take the optimal $\lambda$-value, rather than finding a value which is nice inside of our confidence interval for $\lambda$.
+
+```{r}
+#| label: fig-QQ-Plot-post-transform
+#| fig-cap: "QQ-Plot After Transformation"
+#| fig-cap-location: bottom
+
+lambda <- bc2$x[bc2$y==max(bc2$y)]
+final_data <- centered_ed_data
+final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
+rm(bc2)
+rm(raw_model_2)
+rm(centered_ed_data)
+
+bc_model <- lm(
+  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2, raw = T) +
+    (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2, raw = T) + INEXPFTE
+  + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 
+  + COMP_ORIG_YR8_RT + (DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT)^2 
+  + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+  + (SATVRMID + SATMTMID)^2, data = final_data
+)
+
+qqnorm(bc_model$residuals)
+qqline(bc_model$residuals)
+```
+
+We can see from the QQ-plot @fig-QQ-Plot-post-transform shows, this helped mitigate our issues with non normality in the residuals, since the qqplot shows empirical ordered residuals are much closer to the theoretical residuals, but there is still a deviation from normality. Since linear models are robust against nonnormal residuals, especially minor deviations from non normality with very large datasets, we will deem this good enough and carry on.
+
+### Homoskedasticity of Residuals
+
+To test for heteroskedasticity, we begin by plotting our residuals against our fitted values for a general idea of how our data looks. This gives us @fig-fitted_v_residuals, which we now analyze.
+
+```{r}
+#| label: fig-fitted_v_residuals
+#| fig-cap: "Fitted Values v.s. Residuals"
+#| fig-cap-location: bottom
+
+plot(bc_model$fitted.values, bc_model$residuals, 
+     xlab = "Fitted Values", 
+     ylab = "Residuals", 
+     main = "Fitted Values vs Residuals")
+```
+
+Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoskedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
+
+### Lack of Multicollinearity
+
+To begin examining for multicollinearity, we start by examining our variance-covariance matrix for the data. We view a graphic for this in the form of @fig-variance-covariance, and analyze it below.
+
+```{r}
+#| label: fig-variance-covariance
+#| fig-cap: "Variance-Covariance Matrix"
+#| fig-cap-location: bottom
+
+
+data <- read.csv("final_data.csv")
+cor_matrix <- cor(data %>%
+                    dplyr::select(where(is.numeric)),
+                    use = "pairwise.complete.obs")
+
+cor_long <- melt(cor_matrix)%>%
+  filter(as.integer(Var1) < as.integer(Var2))
+
+ggplot(cor_long, aes(Var1, Var2, fill = value)) +
+  geom_tile() +
+  scale_x_discrete(position = "top") +
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    limits = c(-1, 1)
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 0, size = 6),
+    axis.text.y = element_text(size = 6),
+    axis.title = element_blank()
+  ) +
+  coord_fixed()
+```
+
+From this, we see that while some of these values are highly correlated, most are not. In particular, some of those which are highly correlated are those which we expect correlation for: predicted time-to-degree, for instance, should almost certainly be highly correlated with predominate degree awarded at an institution. Similarly, we expect high correlation between average test scores in standardized tests, as these are a tool that universities use to select their students.
+
+With this context, we now move on to VIF-based analysis to handle these cases individually.
+
+```{r}
+#| label: tbl-vif
+#| tbl-cap: "VIF Chart for Predictor Values."
+vif_values <- vif(bc_model)
+vif_df <- data.frame(
+  Predictor = rownames(vif_values),
+  VIF = vif_values[, "GVIF^(1/(2*Df))"]^2
+)
+ggplot(vif_df, aes(x = reorder(Predictor, VIF), y = VIF)) +
+  geom_col(aes(fill = VIF >= 5), width = 0.7) +
+  geom_hline(yintercept = 5, linetype = "dashed", color = "orange") +
+  geom_hline(yintercept = 10, linetype = "dashed", color = "red") +
+  scale_fill_manual(values = c("steelblue", "firebrick")) +
+  coord_flip() +
+  labs(
+    title = "Variance Inflation Factors",
+    x = NULL,
+    y = "Adjusted VIF"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
+
+Here, referring to @tbl-vif, we can see that SAT scores for both math and critical reading do have inflated VIF scores, alongside percentage of students who completed their studies within eight years at their original institution. Given the nature of SAT scores, we suspect that some potential multicollinearity may be occurring due to university selection process, as a natural artifact of the admissions process. However, we do not feel that this is strong enough reason to suspect stronger than usual multicollinearity for these variables. Similarly, for percentage of students completing their studies within eight years, while this will very realistically have overlap with over variables, it also accounts for student graduation rate, which can have a significant impact on median income. As such, we also struggle to remove it, as regardless of overlap with other variables, our subject knowledge tells us that it still adds a reasonable amount explanatory power here.
+
+# Results
+
+Our final model is as given by the table below:
+
+```{r}
+#| label: fit-final
+m_final <- bc_model
+rm(bc_model)
+```
+
+```{r}
+#| label: tbl-final
+#| tbl-cap: "Final model coefficients with 95% CIs."
+broom::tidy(m_final, conf.int = TRUE) |>
+knitr::kable(digits = 3)
+```
+
+This model from @fit-final, with coefficients as given in @tbl-final, gives us a model of the following form:
+
+$$\begin{aligned}
+Y^* = \beta_0 &+ \beta_1 X_1^* + \beta_2 X_2^* + \ldots + \beta_{17} X_{17}^* + \beta_{3,3} (X_3^*)^2 + \beta_{6,6}(X_6^*)^2 + \beta_{4,5} X_4^* X_5^* \\
+&+ \beta_{8,9} X_8^* X_9^* + \beta_{8,10} X_8^* X_{10}^* + \beta_{9,10} X_9^* X_{10}^* + \beta_{12,13} X_{12}^* X_{13}^* + \beta_{16,17} X_{16}^* X_{17}^*
+\end{aligned}$$
+
+Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $X_i$ variables (that is, $X_i^* = X_i - \bar{X_i}$).
+
+Just for completeness, to interpret the predictors without any interaction terms, and increase in $X_i$ by $1$, will lead to an increase of our transformed outcome variable, $\frac{Y_i^{-.3434}}{-.3434}$ where $Y$ is median earnings of $\beta_i$.
+
+For interaction terms and polynomial terms, it is more complicated. For $X_3$ and $X_6$, as they increase by $1$, the transformed outcome variable increases by $\beta_3 + 2\beta_{3,3}X_3$ and $\beta_6 + 2\beta_{6,6}X_6$
+
+For our two way interaction terms, between $X_i$ and $X_j$, as $X_i$ increases by $1$ for a given $X_j$, our transformed outcome variable increases by $\beta_i + \beta_{ij} X_j$.
+
+For our three way interaction terms, between $X_8, X_9, X_{10}$, as $X_8$, average faculty salary increases by $1$ for a fixed $X_9$ and $X_{10}$, the transformed outcome variable increases by $\beta_8 + \beta_9 X_9 + \beta_{10} X_{10}$.
+
+## Diagnostics and Robustness
+
+As seen in @fig-final-diags, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behaviour, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
+
+```{r}
+#| label: fig-final-diags
+#| fig-cap: "Diagnostic Plots for the final model."
+# performance::check_model(m_final) # we are getting errors
+
+plot(m_final)
+car::residualPlots(m_final)
+```
+
+# Discussion
+
+This analysis makes it clear that modeling median income data given educational data is, in general, quite complicated, at least with this data-set. The large number of variables needed for requisite explanatory power makes relatively well-fitting parsimonious models difficult, if not impossible, to fit. On top of this, the high volume of the data, on top of the high volume of possible predictors, made finding candidate models rather cumbersome.
+
+Additionally, the extremely high volume of data also made it unrealistic to perform a number of rigorous tests for criteria such as heteroskedasticity, due to the power of such tests, very modest differences in variance will lead to very significant test statistics. This means that we are forced to rely on visual inspection and other similar methods to evaluate several of our criteria. And, of course, this is to say nothing of predictor selection from the original data-set, for which multicollinearity would quickly become a concern as you work your way through the extensive list of variables.
+
+Of our three candidate models (see milestone 3 for an analysis of these), we selected this model due to it's better fit compared to our more parsimonious model as determined by $R^2$-values. On the other hand, this model was selected over candidate model one due to having both significantly fewer terms, but also a higher number of meaningful interaction terms. This also happened to make this model a better fit for our data over model one, and induce a better AIC score. However, this the parsimony of the model was a significant factor in this choice of model on top of those other criteria.
+
+If we would have selected, for instance, model 3 under the criteria of it having lower AIC, then our model would be significantly more parsimonious. However, it would also be significantly lacking in explanatory power. This would likely translate to a poorer fit against data which the model was not trained-against relative to the true final model. This would also make our model less useful for general usage, as despite parsimony, it would also fit any possible candidate data significantly more poorly.
+
+Should one be willing to consider a model with more variables, it would be possible to address ethical concerns about this model utilizing only ratios pertaining to white students. As it stands, this was chosen due to how minorities in the United States are generally structured at universities, with minorities almost always consisting of those who are non-white (with several exceptional uniersities such as UNM having non-white majorities). This means that by including the variables for white students, we inherently address non-white students as a single homogeneous group, when this is not the case. To this effect, it would possibly alleviate ethical concerns if similar predictors and interaction terms to those for white students were included for each ethnicity that the data-set tracks, however, this would also raise concerns with multicollinearity in our predictors.
+
+## Conclusion
+
+Overall, we discovered that, while complex, it is certainly reasonable to attempt to model median income based on educational data. Parsimony is almost certainly outside of consideration, but accuracy is still a very reasonable goal in this situation.
+
+Given more time, and much more reasonably, more computational power, doing a more exhaustive search of candidate models could be extremely helpful. This would likely consist of both a manual search for possible predictor variables, as well as an automated search through several possible full models for more parsimonious reduced models.
+
+Given more detailed data, a slightly better fit for the model may theoretically be possible. However, significant improvement to the model through more data is unlikely due to the already high number of observations. This is especially true given that incomplete data in selected variables accounts for a relatively small proportion of our reporting institutions for this data-set.
+
+## References
+
+::: {#refs}
+:::
+
+## Reproducibility
+
+```{r}
+#| label: session-info
+sessionInfo()
+```
