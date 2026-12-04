@@ -297,8 +297,6 @@ Here, referring to @tbl-vif, we can see that SAT scores for both math and critic
 
 # Results
 
-- Final model specification and fitted equation
-
 Our final model is as given by the table below:
 
 ```{r}
@@ -323,16 +321,21 @@ Y^* = \beta_0 &+ \beta_1 X_1^* + \beta_2 X_2^* + \ldots + \beta_{17} X_{17}^* + 
 
 Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $X_i$ variables (that is, $X_i^* = X_i - \bar{X_i}$).
 
-Just for completeness, to interpret the predictors without any interaction terms, and increase in $X_i$ by $1$, will lead to an increase of our transformed outcome variable, $\frac{Y_i^{-.3434}}{-.3434}$ where $Y$ is median earnings.
+Just for completeness, to interpret the predictors without any interaction terms, and increase in $X_i$ by $1$, will lead to an increase of our transformed outcome variable, $\frac{Y_i^{-.3434}}{-.3434}$ where $Y$ is median earnings of $\beta_i$.
+
+For interaction terms and polynomial terms, it is more complicated. For $X_3$ and $X_6$, as they increase by $1$, the transformed outcome variable increases by $\beta_3 + 2\beta_{3,3}X_3$ and $\beta_6 + 2\beta_{6,6}X_6$
+
+For our two way interaction terms, between $X_i$ and $X_j$, as $X_i$ increases by $1$ for a given $X_j$, our transformed outcome variable increases by $\beta_i + \beta_{ij} X_j$.
+
+For our three way interaction terms, between $X_8, X_9, X_{10}$, as $X_8$, average faculty salary increases by $1$ for a fixed $X_9$ and $X_{10}$, the transformed outcome variable increases by $\beta_8 + \beta_9 X_9 + \beta_{10} X_{10}$.
 
 ## Diagnostics and Robustness
 
-- Residual plots, influence, multicollinearity (VIF), nonlinearity checks
-- Sensitivity (alternative functional forms, outlier handling, train/test split)
+As seen in @fig-final-diags, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behaviour, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
 
 ```{r}
 #| label: fig-final-diags
-#| fig-cap: "Diagnostics for the final model."
+#| fig-cap: "Diagnostic Plots for the final model."
 # performance::check_model(m_final) # we are getting errors
 
 plot(m_final)
@@ -353,7 +356,7 @@ Should one be willing to consider a model with more variables, it would be possi
 
 ## Conclusion
 
-- Explain what we learned.
+Overall, we discovered that, while complex, it is certainly reasonable to attempt to model median income based on educational data. Parsimony is almost certainly outside of consideration, but accuracy is still a very reasonable goal in this situation.
 
 Given more time, and much more reasonably, more computational power, doing a more exhaustive search of candidate models could be extremely helpful. This would likely consist of both a manual search for possible predictor variables, as well as an automated search through several possible full models for more parsimonious reduced models.
 
