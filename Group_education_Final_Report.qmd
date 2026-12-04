@@ -244,6 +244,28 @@ ggplot(cor_long, aes(Var1, Var2, fill = value)) +
   ) +
   coord_fixed()
 ```
+###VIF
+```{r}
+vif_values <- vif(bc_model)
+vif_df <- data.frame(
+  Predictor = rownames(vif_values),
+  VIF = vif_values[, "GVIF^(1/(2*Df))"]^2
+)
+ggplot(vif_df, aes(x = reorder(Predictor, VIF), y = VIF)) +
+  geom_col(aes(fill = VIF >= 5), width = 0.7) +
+  geom_hline(yintercept = 5, linetype = "dashed", color = "orange") +
+  geom_hline(yintercept = 10, linetype = "dashed", color = "red") +
+  scale_fill_manual(values = c("steelblue", "firebrick")) +
+  coord_flip() +
+  labs(
+    title = "Variance Inflation Factors",
+    x = NULL,
+    y = "Adjusted VIF"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
 
 - Data cleaning and preprocessing decisions (justify)
 
