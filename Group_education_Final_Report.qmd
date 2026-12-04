@@ -150,7 +150,7 @@ Given the nature of the data, there is no possible room for any structural autoc
 
 ### Normality of Residuals
 
-Here, normality of residuals is a very real concern. This is because income data such as this is inherently skewed (TODO: Someone check this....). As such, we highly suspect that a box-cox transform of our output variable is required. However, we begin by examining a QQ-plot of our data beforehand.
+Here, normality of residuals is a very real concern. We suspect this is because income data such as this is strongly right skewed, as earnings tend to be. As such, we highly suspect that a box-cox transform of our output would mitigate deviations from our assumptions for linear regression. However, we begin by examining a QQ-plot of our data beforehand.
 
 ```{r}
 #| label: QQ-Plot-pre-transform
