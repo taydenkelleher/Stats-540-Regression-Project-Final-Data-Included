@@ -390,7 +390,13 @@ Here, our model... TODO
 
 ```{r}
 final_data[1,]
+final_data[1,]$EARN_MDN_4YR
+predict(m_final, final_data[1,])
+(lambda * final_data[1,]$EARN_MDN_4YR + 1) ^(1/lambda)
+(lambda * predict(m_final, final_data[1,]) + 1) ^(1/lambda)
 ```
+
+Note it has a actual $Y^*$ value of 2.848055 and a predicted $\hat Y^*$ of 2.839019, which translates to a median earnings of 68138 dollars a year and a predicted medians earnings of 46307.9 dollars a year. 
 
 ## Diagnostics and Robustness
 
