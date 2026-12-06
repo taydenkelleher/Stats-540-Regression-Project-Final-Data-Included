@@ -62,6 +62,9 @@ cols_to_convert <- c(
   "BBRR1_FED_UG_DFLT"
 )
 
+centered_ed_data$MAIN.x <- as.factor(centered_ed_data$MAIN.x)
+centered_ed_data$DISTANCE <- as.factor(centered_ed_data$DISTANCE)
+
 centered_ed_data <- centered_ed_data |>
   dplyr::mutate(across(all_of(cols_to_convert), ~ {
     x <- suppressWarnings(as.numeric(.x))
@@ -334,11 +337,11 @@ knitr::kable(digits = 3)
 This model from @fit-final, with coefficients as given in @tbl-final, gives us a model of the following form:
 
 $$\begin{aligned}
-Y^* = \beta_0 &+ \beta_1 X_1^* + \beta_2 X_2^* + \beta_3 X_3^* \ldots + \beta_{17} X_{17}^* + \beta_{3,3} (X_3^*)^2 + \beta_{6,6}(X_6^*)^2 + \beta_{4,5} X_4^* X_5^* \\
+Y^* = \beta_0 &+ \beta_1 X_1 + \beta_2 X_2^* + \beta_3 X_3^* \ldots + \beta_{17} X_{17}^* + \beta_{3,3} (X_3^*)^2 + \beta_{6,6}(X_6^*)^2 + \beta_{4,5} X_4^* X_5^* \\
 &+ \beta_{8,9} X_8^* X_9^* + \beta_{8,10} X_8^* X_{10}^* + \beta_{9,10} X_9^* X_{10}^* + \beta_{12,13} X_{12}^* X_{13}^* + \beta_{16,17} X_{16}^* X_{17}^*
 \end{aligned}$$
 
-Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$'s are the centered $X_i$ variables (that is, $X_i^* = X_i - \bar{X_i}$). Note that some of these entries fall below the reported three digit precision cutoff due to the high initial values of their corresponding predictors, and are not actually zero.
+Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$s are the centered $X_i$ variables (that is, $X_i^* = X_i - \bar{X_i}$). Note that some of these entries fall below the reported three digit precision cutoff due to the high initial values of their corresponding predictors, and are not actually zero.
 
 To interpret the predictors without any interaction terms, and increase in $X_i$ by $1$, will lead to an increase of our transformed outcome variable, $\frac{Y_i^{-.3434}}{-.3434}$ where $Y$ is median earnings of $\beta_i$.
 
@@ -352,7 +355,7 @@ For our three way interaction terms, between $X_8, X_9, X_{10}$, as $X_8$, avera
 
 To help describe our model, we will look at what the parameters mean for a specific program. Looking at the very first observation in our dataset, we can see that it is from Normal, which is where Alabama A&M is at. For the sake of our model, we have the following predictor values:
 
-- A `Main.x` value of $1$, corresponding to $X_1 = 1$, telling us that the reporting program is located on the main campus. Due to how this was included, it corresponds to an $X_1^*$-value of $X_1^* = 0.1279$. TODO: Code this in correctly, or remove this TODO.
+- A `Main.x` value of $1$, corresponding to $X_1 = 1$, telling us that the reporting program is located on the main campus.
 
 - An `ADM_RATE_ALL` value of $0.9175$, corresponding to $X_2 = 1$, telling us that this institution has a general admission rate of $91.75\%$. The corresponding $X_2^*$ value here is $X_2^* = 0.2586$.
 
@@ -374,13 +377,13 @@ To help describe our model, we will look at what the parameters mean for a speci
 
 - A `COMP_ORIG_YR8_RT` value of $0.2873$, corresponding to $X_{11} = 0.2873$, telling us that at this institution $28.73\%$ of students completed within $8$ years with this as their original institution. The corresponding $X_{11}^*$-value here is $X_{11}^* = -0.3149$.
 
-- A `DEATH_YR8_RT` value of TODO (Ayden, this is another NA, so see how you handled it.). The corresponding $X_{12}^*$-value here is $X_{12}^* = -0.0017$.
+- A `DEATH_YR8_RT` value of TODO: (Ayden, this is another NA, so see how you handled it.). The corresponding $X_{12}^*$-value here is $X_{12}^* = -0.0017$.
 
 - A `PELL_COMP_4YR_TRANS_YR8_RT` value of $0.0763$, corresponding to $X_{13} = 0.0763$, telling us that $7.63\%$ of students from this institution are Pell Grant recipients who transferred to a from another institution and completed within $8$ years. The corresponding $X_{13}^*$-value here is $X_{13}^* =-0.0084$.
 
 - A `NOPELL_WDRAW_ORIG_YR8_RT` value of $0.2174$, corresponding to $X_{14} = 0.2174$, telling us that $21.74\%$ of students from this institution are non-Pell Grant recipients who withdrew from this institution within eight years. The corresponding $X_{14}^*$-value here is $X_{14}^* = 0.1212$.
 
-- A `DISTANCE` value of $1$, corresponding to $X_{15} = 1$, telling us that this institution has confirmed that they offer no programs which may be completed entirely remotely. Due to how this was coded, we have an $X_{15}^*$-value of $X_{15}^* = -0.1912$ TODO: Code this in correctly, or remove this TODO.
+- A `DISTANCE` value of $1$, corresponding to $X_{15} = 1$, telling us that this institution has confirmed that they offer no programs which may be completed entirely remotely.
 
 - An `SATVRMID` value of $470$, corresponding to $X_{16} = 470$, telling us that this institution has an average admitted student with an SAT critical reading score of $470$. The corresponding $X_{16}^*$-value here is $X_{16}^* = -115.0604$.
 
