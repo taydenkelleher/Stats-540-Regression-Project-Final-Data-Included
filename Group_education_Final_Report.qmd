@@ -334,7 +334,7 @@ knitr::kable(digits = 3)
 This model from @fit-final, with coefficients as given in @tbl-final, gives us a model of the following form:
 
 $$\begin{aligned}
-Y^* = \beta_0 &+ \beta_1 X_1 + \beta_2 X_2^* + \beta_3 X_3^* \ldots + \beta_{17} X_{17}^* + \beta_{3,3} (X_3^*)^2 + \beta_{6,6}(X_6^*)^2 + \beta_{4,5} X_4^* X_5^* \\
+Y^* = \beta_0 &+ \beta_1 X_1^* + \beta_2 X_2^* + \beta_3 X_3^* \ldots + \beta_{17} X_{17}^* + \beta_{3,3} (X_3^*)^2 + \beta_{6,6}(X_6^*)^2 + \beta_{4,5} X_4^* X_5^* \\
 &+ \beta_{8,9} X_8^* X_9^* + \beta_{8,10} X_8^* X_{10}^* + \beta_{9,10} X_9^* X_{10}^* + \beta_{12,13} X_{12}^* X_{13}^* + \beta_{16,17} X_{16}^* X_{17}^*
 \end{aligned}$$
 
@@ -352,58 +352,55 @@ For our three way interaction terms, between $X_8, X_9, X_{10}$, as $X_8$, avera
 
 To help describe our model, we will look at what the parameters mean for a specific program. Looking at the very first observation in our dataset, we can see that it is from Normal, which is where Alabama A&M is at. For the sake of our model, we have the following predictor values:
 
-- A `Main.x` value of $1$, corresponding to $X_1 = 1$, telling us that the reporting program is located on the main campus.
+- A `Main.x` value of $1$, corresponding to $X_1 = 1$, telling us that the reporting program is located on the main campus. Due to how this was included, it corresponds to an $X_1^*$-value of $X_1^* = 0.1279$. TODO: Code this in correctly, or remove this TODO.
 
-- An `ADM_RATE_ALL` value of $0.9175$, corresponding to $X_2 = 1$, telling us that this institution has a general admission rate of $91.75\%$. The corresponding $X_2^*$ value here is $X_2^* =$ TODO.
+- An `ADM_RATE_ALL` value of $0.9175$, corresponding to $X_2 = 1$, telling us that this institution has a general admission rate of $91.75\%$. The corresponding $X_2^*$ value here is $X_2^* = 0.2586$.
 
-- A `C150_4_WHITE` value of $0.3333$, corresponding to $X_3 = 0.3333$, telling us that this institution has a $33.33\%$ graduation rate for white traditional students. The corresponding $X_3^*$-value here is $X_3^* =$ TODO
+- A `C150_4_WHITE` value of $0.3333$, corresponding to $X_3 = 0.3333$, telling us that this institution has a $33.33\%$ graduation rate for white traditional students. The corresponding $X_3^*$-value here is $X_3^* = -0.3255$.
 
-- A `PCIP51` value of $0$, corresponding to $X_4 = 0$, telling us that this institution has $0\%$ of its students enrolled in health-related programs. The corresponding $X_4^*$-value here is $X_4^* =$ TODO.
+- A `PCIP51` value of $0$, corresponding to $X_4 = 0$, telling us that this institution has $0\%$ of its students enrolled in health-related programs. The corresponding $X_4^*$-value here is $X_4^* = -0.1175$.
 
-- A `PCIP52` value of $0.1589$, corresponding to $X_5 = 0.1589$, telling us that this institution has $15.89\%$ of its students enrolled in business-related programs. The corresponding $X_5^*$-value here is $X_5^* =$ TODO
+- A `PCIP52` value of $0.1589$, corresponding to $X_5 = 0.1589$, telling us that this institution has $15.89\%$ of its students enrolled in business-related programs. The corresponding $X_5^*$-value here is $X_5^* = -0.0206$.
 
-- A `UGDS_WHITE` value of $0.014$, corresponding to $X_6 = 0.014$, telling us at this institution $1.4\%$ of students identify as white. The corresponding $X_6^*$-value here is $X_6^* =$ TODO
+- A `UGDS_WHITE` value of $0.014$, corresponding to $X_6 = 0.014$, telling us at this institution $1.4\%$ of students identify as white. The corresponding $X_6^*$-value here is $X_6^* =-0.5412$.
 
-- An `INEXPFTE` value of $5546$, corresponding to $X_7 = 5546$, telling us that at this institution, approximately $\$5546$ is spent per full-time student (or an equivalent number of non-full-time students). The corresponding $X_7^*$-value here is $X_7^* =$ TODO
+- An `INEXPFTE` value of $5546$, corresponding to $X_7 = 5546$, telling us that at this institution, approximately $\$5546$ is spent per full-time student (or an equivalent number of non-full-time students). The corresponding $X_7^*$-value here is $X_7^* =-7542.868$.
 
-- An `AVGFACSAL` value of $7709$, corresponding to $X_8 = 7709$, telling us that at this institution the average faculty member makes $\$7709$ per month. The corresponding $X_8^*$-value here is $X_8^* =$ TODO.
+- An `AVGFACSAL` value of $7709$, corresponding to $X_8 = 7709$, telling us that at this institution the average faculty member makes $\$7709$ per month. The corresponding $X_8^*$-value here is $X_8^* =-2378.818$.
 
-- A `DEBT_ALL_STGP_ANY_MEAN` value of TODO (Ayden, check how you handled this case... It's an NA value)
+- A `DEBT_ALL_STGP_ANY_MEAN` value of TODO (Ayden, check how you handled this case... It's an NA value). This corresponding $X_9^*$-value here is $X_9^* = -10196.3$.
 
-- A `DEBT_MDN` value of $15250$, corresponding to $X_{10} = 15250$, telling us that at this institution the average student has, upon entering repayment, $\$15,250$ in debt. The corresponding $X_{10}^*$-value here is $X_{10}^* =$ TODO.
+- A `DEBT_MDN` value of $15250$, corresponding to $X_{10} = 15250$, telling us that at this institution the average student has, upon entering repayment, $\$15,250$ in debt. The corresponding $X_{10}^*$-value here is $X_{10}^* =-1327.009$.
 
-- A `COMP_ORIG_YR8_RT` value of $0.2873$, corresponding to $X_{11} = 0.2873$, telling us that at this institution $28.73\%$ of students completed within $8$ years with this as their original institution.
+- A `COMP_ORIG_YR8_RT` value of $0.2873$, corresponding to $X_{11} = 0.2873$, telling us that at this institution $28.73\%$ of students completed within $8$ years with this as their original institution. The corresponding $X_{11}^*$-value here is $X_{11}^* = -0.3149$.
 
-- A `DEATH_YR8_RT` value of TODO (Ayden, this is another NA, so see how you handled it.)
+- A `DEATH_YR8_RT` value of TODO (Ayden, this is another NA, so see how you handled it.). The corresponding $X_{12}^*$-value here is $X_{12}^* = -0.0017$.
 
-- A `PELL_COMP_4YR_TRANS_YR8_RT` value of $0.0763$, corresponding to $X_{13} = 0.0763$, telling us that $7.63\%$ of students from this institution are Pell Grant recipients who transferred to a from another institution and completed within $8$ years. The corresponding $X_{13}^*$-value here is $X_{13}^* =$ TODO.
+- A `PELL_COMP_4YR_TRANS_YR8_RT` value of $0.0763$, corresponding to $X_{13} = 0.0763$, telling us that $7.63\%$ of students from this institution are Pell Grant recipients who transferred to a from another institution and completed within $8$ years. The corresponding $X_{13}^*$-value here is $X_{13}^* =-0.0084$.
 
-- A `NOPELL_WDRAW_ORIG_YR8_RT` value of $0.2174$, corresponding to $X_{14} = 0.2174$, telling us that $21.74\%$ of students from this institution are non-Pell Grant recipients who withdrew from this institution within eight years. The corresponding $X_{14}^*$-value here is $X_{14}^* =$ TODO.
+- A `NOPELL_WDRAW_ORIG_YR8_RT` value of $0.2174$, corresponding to $X_{14} = 0.2174$, telling us that $21.74\%$ of students from this institution are non-Pell Grant recipients who withdrew from this institution within eight years. The corresponding $X_{14}^*$-value here is $X_{14}^* = 0.1212$.
 
-- A `DISTANCE` value of $1$, corresponding to $X_{15} = 1$, telling us that this institution has confirmed that they offer no programs which may be completed entirely remotely.
+- A `DISTANCE` value of $1$, corresponding to $X_{15} = 1$, telling us that this institution has confirmed that they offer no programs which may be completed entirely remotely. Due to how this was coded, we have an $X_{15}^*$-value of $X_{15}^* = -0.1912$ TODO: Code this in correctly, or remove this TODO.
 
-- An `SATVRMID` value of $470$, corresponding to $X_{16} = 470$, telling us that this institution has an average admitted student with an SAT critical reading score of $470$. The corresponding $X_{16}^*$-value here is $X_{16}^* =$ TODO.
+- An `SATVRMID` value of $470$, corresponding to $X_{16} = 470$, telling us that this institution has an average admitted student with an SAT critical reading score of $470$. The corresponding $X_{16}^*$-value here is $X_{16}^* = -115.0604$.
 
-- An `SATMTMID` value of $455$, corresponding to $X_{17} = 455$, telling us that this institution has an average admitted student with an SAT math score of $455$. The corresponding $X_{17}^*$-value here ix $X_{17}^* =$ TODO.
-
-Here, our model... TODO
+- An `SATMTMID` value of $455$, corresponding to $X_{17} = 455$, telling us that this institution has an average admitted student with an SAT math score of $455$. The corresponding $X_{17}^*$-value here ix $X_{17}^* = -130.8495$.
 
 ```{r}
-final_data[1,]
-final_data[1,]$EARN_MDN_4YR
-predict(m_final, final_data[1,])
-(lambda * final_data[1,]$EARN_MDN_4YR + 1) ^(1/lambda)
-(lambda * predict(m_final, final_data[1,]) + 1) ^(1/lambda)
+y_star_example <- final_data[1,]$EARN_MDN_4YR
+y_hat_star_example <- predict(m_final, final_data[1,])
+y_example <- (lambda * y_star_example + 1) ^(1/lambda)
+y_hat_example <- (lambda * y_hat_star_example + 1) ^(1/lambda)
 ```
 
-Note it has a actual $Y^*$ value of 2.848055 and a predicted $\hat Y^*$ of 2.839019, which translates to a median earnings of 68138 dollars a year and a predicted medians earnings of 46307.9 dollars a year. 
+Here, our example has an actual $Y^*$ value of `{r} y_star_example`, and our model yields a predicted $\hat Y^*$ of `{r} y_hat_star_example`. This translates to a true median earnings of `{r} y_example` dollars a year, while our model predicts a medians earnings of `{r} round(y_hat_example, digits = 2)` dollars a year.
 
 ## Diagnostics and Robustness
 
-As seen in @fig-final-diags, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behavior, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
+As seen in @fig-final-diagsnostics TODO: This reference isn't rendering properly on my computer, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behavior, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
 
 ```{r}
-#| label: fig-final-diags
+#| label: fig-final-diagsnostics
 #| fig-cap: "Diagnostic Plots for the final model."
 # performance::check_model(m_final) # we are getting errors
 
