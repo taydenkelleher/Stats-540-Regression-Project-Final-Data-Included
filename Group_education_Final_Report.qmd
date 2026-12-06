@@ -112,6 +112,8 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `SATMTMID`, the median SAT mathematics test scores at the institution, denoted in models as $X_{17}$.
 
+The interested reader can find the official data dictionary and documentation either in the folder found alongside this report, or at the same source as the original data-set (@college_scorecard).
+
 ## Cleaning and Preprocessing
 
 As stated before, we got our data from the college Scorecard datasets from the US Department of Education. Specifically, we joined the Institution Level data with the Field of Study Data on the `OPEID6`, which is an identifier for institutions. This gave us a giant dataset of over 3000 columns and 200,000 observations. In addition, because different institutions record things differently, many of our observations were largely `NA`.
