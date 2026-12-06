@@ -17,9 +17,9 @@ editor: visual
 
 # Introduction
 
-Here, we are focused on answering the following question: Given information about an individuals institution, can we predict the likely salary of such an individual shortly after graduation? To put it precisely, in terms of our data set:
+Here, we are focused on answering the following question: Given information about an institution, can we predict the likely salary of that institution's graduates shortly after graduation? To put it precisely, and in terms that we can precisely quantify with known data:
 
-Given data about an individual's degree-granting institution, can we predict their median income four-years after graduation?
+Given information about a degree-granting institution, can we predict the median income of their graduates four-years after graduation?
 
 In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y^*$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as $X_i^*$ for their centered versions.
 
