@@ -27,11 +27,11 @@ This question allows us to give a way of telling students, hiring committees, an
 
 # Data and Methods
 
-Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, however, we limited ourselves to a much smaller subset of variables for final model, as many of these variables. 
+Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, or in the appropriate folder distributed with this report. However, we limited ourselves to a much smaller subset of variables for final model, as many of these variables are not relevant to our desired analysis. As such, a reduced data dictionary for our selected variables can be found in the "Data Dictionary" section below.
 
-Each observation is a instructional program and degree level at an institution. For example, at Alabama A&M University, there are three observations associated with a `CIPDESC` of Food Sciences and Technology, one for bachelors, one for masters, and one for doctorate. `CIP` is Classification of Instructional Programs code, and `CIPDESC` is a description of that code. We drop most of this data, keeping just the degree level (masters, bachelors, etc) and `Debt`, choosing to forgo the `CIP` description and associated number. This is because there are thousands of different codes, so we could either include thousands of categorical variables, or use their codes as a continuous variable. Neither of which we found to be useful or interpretable, so we decided to drop them. For future explorations of this data set, it may be worth adding groups to CIP, such as engineering as a grouping for all types of engineering, then using that as a more general categorical predictor. 
+Each observation in our combined data-set represents a instructional program and degree level at an institution. For example, at Alabama A&M University, there are three observations associated with a `CIPDESC` of Food Sciences and Technology, one for bachelors, one for masters, and one for doctorate. `CIP` is Classification of Instructional Programs code, and `CIPDESC` is a description of that code. We drop most of this data, keeping just the degree level (masters, bachelors, etc) and `Debt`, choosing to forgo the `CIP` description and associated number. This is because there are thousands of different codes, so we could either include thousands of categorical variables, or use their codes as a continuous variable. We found neither of these to be useful or interpretable, so we decided to drop them. For future explorations of this data set, it may be worth adding groups to CIP, such as engineering as a grouping for all types of engineering, then using that as a more general categorical predictor.
 
-Please note we cannot put our original dataset into Github, where we are collaboration, since the files are 149,000 and 91,000 kilobytes respectively, and which has restrictions when adding this to github. Thus we only added our final dataset, which had much of the predictors and observations dropped. This process was documented in the first milestone.
+Additionally, we note that due to file size restrictions, we cannot store our original dataset on Github, where our collaborative work is based. This is because the files are 149,000 and 91,000 kilobytes respectively. Thus, only our final dataset is distributed with this report, which has had many of the predictors and observations dropped. This process was documented in the first milestone, which is similarly distributed with this report.
 
 For reproducibility, we load our data below and include a set seed. We also center our data, as we include higher order terms for several predictors with inherently high values.
 
@@ -116,7 +116,7 @@ Our variables for the final model are as follows, with all time-windows given be
 
 - `SATMTMID`, the median SAT mathematics test scores at the institution, denoted in models as $X_{17}$.
 
-The interested reader can find the official data dictionary and documentation either in the folder found alongside this report, or at the same source as the original data-set (@college_scorecard).
+Once again, interested reader can find the official data dictionary and documentation either in the folder found alongside this report, or at the same source as the original data-set (@college_scorecard).
 
 ## Cleaning and Preprocessing
 
@@ -219,7 +219,7 @@ We can see from the QQ-plot @fig-QQ-Plot-post-transform shows, this helped mitig
 
 ### Explaination of Box Cox Transformation
 
-To help interpret our model, lets look at the transformed versus untransformed outcome variable. 
+To help interpret our model, lets look at the transformed versus untransformed outcome variable.
 
 ```{r}
 plot(
@@ -246,8 +246,6 @@ plot(bc_model$fitted.values, bc_model$residuals,
 ```
 
 Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoscedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
-
-
 
 ### Lack of Multicollinearity
 
@@ -357,8 +355,6 @@ To help describe our model, we will look at what the parameters mean for a speci
 ```{r}
 final_data[1,]
 ```
-
-
 
 ## Diagnostics and Robustness
 
