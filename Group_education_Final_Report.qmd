@@ -17,13 +17,13 @@ editor: visual
 
 # Introduction
 
-Here, we are focused on answering the following question: Given information about an institution, can we predict the likely salary of that institution's graduates shortly after graduation? To put it precisely, and in terms that we can precisely quantify with known data:
+Here, we are focused on answering the following question: Given information about an institution, department, and degree, can we predict the likely salary of that institution's graduates shortly after graduation? To put it precisely, and in terms that we can precisely quantify with known data:
 
-Given information about a degree-granting institution, can we predict the median income of their graduates four-years after graduation?
+Given information about a degree-granting institution and degree granted, can we predict the median income of their graduates four-years after graduation?
 
-In this context, and moving forward, we denote $Y$ for median four-year income per individual, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y^*$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as $X_i^*$ for their centered versions.
+In this context, and moving forward, we denote $Y$ for median four-year income for a graduating class from an institution, department, and degree level, where our entries in our data set are individual institutions. Later, we will specify when we begin to relabel $Y^*$ as the Box-Cox transformed version of this variable, and similarly we may relabel different $X_i$ variables as $X_i^*$ for their centered versions.
 
-This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
+This question allows us to give a way of telling students, hiring committees, and university administrative staff how much money that graduating students from specific universities with specific degrees can be expecting to make. This allows students to know what salaries are competitive to ask for, hiring committees what salaries they should be offering (given they have a specific type of institution they are targeting hires from), and tells university administrative staff what numbers they can push during reports and recruitment campaigns.
 
 # Data and Methods
 
@@ -74,7 +74,7 @@ centered_ed_data$EARN_MDN_4YR <- read.csv("final_data.csv")$EARN_MDN_4YR
 
 Our variables for the final model are as follows, with all time-windows given being relative to the average student's first date of admittance, unless otherwise specified:
 
-- `EARN_MDN_4YR`, the median four-year earnings (in USD) after graduation of individuals who attended that institution, denoted in models as $Y$.
+- `EARN_MDN_4YR`, the median four-year earnings (in USD) after graduation of individuals who attended that institution, department (Animal Sciences, Food Sciences and Technologies, etc), and degree level (Bachelors, Masters, Doctorate, etc), denoted in models as $Y$.
 
 - `MAIN.x`, the indicator variable to denote if a campus was a main campus or not. This is $0$ for non-main-campuses, and $1$ for main-campuses. This is denoted in models as $X_1$.
 
