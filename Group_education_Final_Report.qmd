@@ -200,7 +200,7 @@ final_data <- centered_ed_data
 final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
 rm(bc2)
 rm(raw_model_2)
-rm(centered_ed_data)
+#rm(centered_ed_data) #don't remove for box cox comparison
 
 bc_model <- lm(
   EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2, raw = T) +
@@ -216,6 +216,19 @@ qqline(bc_model$residuals)
 ```
 
 We can see from the QQ-plot @fig-QQ-Plot-post-transform shows, this helped mitigate our issues with non normality in the residuals, since the QQ-plot shows empirical ordered residuals are much closer to the theoretical residuals, but there is still a deviation from normality. Since linear models are robust against non-normal residuals, especially minor deviations from non normality with very large datasets, we will deem this good enough and carry on.
+
+### Explaination of Box Cox Transformation
+
+To help interpret our model, lets look at the transformed versus untransformed outcome variable. 
+
+```{r}
+plot(
+    centered_ed_data$EARN_MDN_4YR, final_data$EARN_MDN_4YR,
+    main = "Untransformed versus box cox outcome variable",
+    xlab="Untransformed Earnings",
+    ylab="Box Cox Transformed Earnings"
+)
+```
 
 ### Homoscedasticity of Residuals
 
@@ -233,6 +246,8 @@ plot(bc_model$fitted.values, bc_model$residuals,
 ```
 
 Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoscedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
+
+
 
 ### Lack of Multicollinearity
 
@@ -334,6 +349,16 @@ For interaction terms and polynomial terms, it is more complicated. For $X_3$ an
 For our two way interaction terms, between $X_i$ and $X_j$, as $X_i$ increases by $1$ for a given $X_j$, our transformed outcome variable increases by $\beta_i + \beta_{ij} X_j$.
 
 For our three way interaction terms, between $X_8, X_9, X_{10}$, as $X_8$, average faculty salary increases by $1$ for a fixed $X_9$ and $X_{10}$, the transformed outcome variable increases by $\beta_8 + \beta_9 X_9 + \beta_{10} X_{10}$.
+
+### Worked Comparison
+
+To help describe our model, we will look at what the parameters mean for a specific observations.
+
+```{r}
+final_data[1,]
+```
+
+
 
 ## Diagnostics and Robustness
 
