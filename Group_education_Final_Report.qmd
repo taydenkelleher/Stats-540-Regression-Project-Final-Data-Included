@@ -350,7 +350,7 @@ For our three way interaction terms, between $X_8, X_9, X_{10}$, as $X_8$, avera
 
 ### Worked Comparison
 
-To help describe our model, we will look at what the parameters mean for a specific observations.
+To help describe our model, we will look at what the parameters mean for a specific observations. Looking at the very first observation in our dataset, we can see that it is from Normal, which is where Alabama A&M is at. 
 
 ```{r}
 final_data[1,]
