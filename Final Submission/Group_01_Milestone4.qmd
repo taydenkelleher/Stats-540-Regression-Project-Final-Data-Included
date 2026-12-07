@@ -27,7 +27,7 @@ This question allows us to give a way of telling students, hiring committees, an
 
 # Data and Methods
 
-Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, or in the appropriate folder distributed with this report. However, we limited ourselves to a much smaller subset of variables for final model, as many of these variables are not relevant to our desired analysis. As such, a reduced data dictionary for our selected variables can be found in the "Data Dictionary" section below.
+Our data is taken from the United States Department of Education's College Scorecard (@college_scorecard). We combined both the institution-level data and the field of study data to create our data-set, allowing us to have the largest number of possible relevant predictors for our analysis. The full data dictionary can be found similarly at the same source, or in the appropriate folder distributed with this report. However, we limited ourselves to a much smaller subset of variables for final model, as many of these variables are not relevant to our desired analysis. As such, a reduced data dictionary for our selected variables is included, and can be found in the "Data Dictionary" section below.
 
 Each observation in our combined data-set represents a instructional program and degree level at an institution. For example, at Alabama A&M University, there are three observations associated with a `CIPDESC` of Food Sciences and Technology, one for bachelors, one for masters, and one for doctorate. `CIP` is Classification of Instructional Programs code, and `CIPDESC` is a description of that code. We drop most of this data, keeping just the degree level (masters, bachelors, etc) and `Debt`, choosing to forgo the `CIP` description and associated number. This is because there are thousands of different codes, so we could either include thousands of categorical variables, or use their codes as a continuous variable. We found neither of these to be useful or interpretable, so we decided to drop them. For future explorations of this data set, it may be worth adding groups to CIP, such as engineering as a grouping for all types of engineering, then using that as a more general categorical predictor.
 
@@ -123,31 +123,24 @@ Once again, interested reader can find the official data dictionary and document
 
 ## Cleaning and Preprocessing
 
-As stated before, we got our data from the college Scorecard datasets from the US Department of Education. Specifically, we joined the Institution Level data with the Field of Study Data on the `OPEID6`, which is an identifier for institutions. This gave us a giant dataset of over 3000 columns and 200,000 observations. In addition, because different institutions record things differently, many of our observations were largely `NA`.
+As stated before, we got our data from the college Scorecard datasets from the US Department of Education. Specifically, we joined the Institution Level data with the Field of Study Data on the `OPEID6`, which is an identifier for institutions. This gave us a large dataset of over 3,000 columns and 200,000 observations. In addition, because different institutions report optional fields differently, many of observations in this combined data-set are largely `NA`, or `NA`-equivalent values.
 
-First, we reduced the number of variables by choosing 52 predictors that seemed like they would have a real impact on potential earnings, with the restriction that they cannot all be more than 50 percent `NA` entries. For simplicity, we decided to drop all observations with any `NA` entries. This has the potential to add bias, since schools/departments that do/don't record certain things may have a higher or lower median earning, but we decided it was out of the scope of the class, so we didn't factor it in.
+First, we reduced the number of variables by choosing 52 predictors that appeared to have the most potential as accurate predictors for potential earnings, with the restriction that they cannot all be more than 50 percent `NA` entries. For simplicity, we decided to drop all observations with any `NA` entries, and code any entries with value `PS` (a specific `NA`-equivalence) as $0$. This has the potential to add bias, since schools/departments that do/don't record certain things may have a higher or lower median earning, but we decided it was outside of the scope of the course, and thus did not factor this in.
 
-From these 52 variables, created many iterated models using the significant terms. First, we fitted the full simple linear model. `R` gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping.
+From these 52 variables, we created several iterated models using the significant terms. First, we fitted the full simple linear model. R gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping.
 
-We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones.
 
-For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white.
+We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial F-tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. We did the partial F-tests on the model with an unmodified outcome variable, because it was just for variable selection, and we built off the best performing model from the advanced modeling assignment.
 
-`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields.
+For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. The partial F-test p-value for this polynomial term is $3.394 \cdot 10^{-8}$, performed in the prior report focused on advanced modeling.
 
-We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial `F` tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. We did the partial $F$ tests on the model with an unmodified outcome variable, because it was just for variable selection, and we built off the best performing model from the advanced modeling assignment.
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only two common ones, and include the interaction to approximate influence of other fields. The p-value for the partial F-test for this interaction term is 0.0004809.
 
-For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. The partial $F$ test for this polynomial term is 3.394e-08, done in the advanced modeling.
+We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial F-test had a p-value of $2.2 \cdot 10^{-16}$. It should be mentioned that our dataset is so big, that adding 3 interaction terms that have small inpacts on the model, which is what our interactions might be, are likely to still be significant, but because the how small the afformentioned p-value is, we decided to keep it.
 
-`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only 2 common ones, and include the interaction to approximate influence of other fields. The partial $F$ test for this interaction term is 0.0004809.
+One variable we didn't want to get rid of death rate. We thought it was a good catchall for disadvantages in society. We were curious how it interacted with other catchalls for disadvantages in society, so we looked at its interaction with completion rate of people with Pell Grants after transferring to a 4 year institution. The p-value for the partial F-test for this interaction term is $0.000884$.
 
-We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial $F$ test had a p value of 2.2e-16. It should be mentioned that our dataset is so big, that add 3 variables that are super important, which is what our interactions might be, are likely to still be significant, but because the smallest p value we can get is 2.2e-16, we decided to keep it.
-
-One variable we didn't want to get rid of death rate. We thought it was a good catchall for disadvantages in society. We were curious how it interacted with other catchalls for disadvantages in society, so we looked at its interaction with completion rate of people with Pell Grants after transferring to a 4 year institution. The partial F test is `0.000884`
-
-The last interaction term we have is SAT math and SAT critical reading test scores. These two variables were strongly correlated. We were debating doing a linear combination of these, or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial $F$ test, we got a p value of 0.0001664, shown in the advanced models, and decided to keep it.
-
-The last interaction term we have is SAT math and SAT critical reading test scores. These two variables were strongly correlated. We were debating doing a linear combination of these, or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial $F$ test, we got a p value of 0.0001664, shown in the advanced models, and decided to keep it.
+The final interaction term we have is between SAT math and SAT critical reading test scores. These two variables were strongly correlated, and we were debating between including a linear combination of these or just an interaction. We choose to fit and interaction and keep it if it was significant. Using the partial F-test, we got a p-value of $0.0001664$, shown in the advanced models, and decided to keep it.
 
 ## Regression Assumptions
 
@@ -159,7 +152,7 @@ Given the nature of the data, there is no possible room for any structural autoc
 
 ### Normality of Residuals
 
-Here, normality of residuals is a very real concern. We suspect this is because income data such as this is strongly right skewed, as earnings tend to be. As such, we highly suspect that a box-cox transform of our output would mitigate deviations from our assumptions for linear regression. However, we begin by examining a QQ-plot of our data beforehand.
+Here, normality of residuals is a very real concern. We suspect this is because income data such as this is strongly right skewed, as earnings tend to be. As such, we highly suspect that a Box-Cox transform of our output would mitigate deviations from our assumptions for linear regression. However, we begin by examining a QQ-plot of our data beforehand.
 
 ```{r}
 #| label: fig-QQ-Plot-pre-transform
@@ -203,7 +196,6 @@ final_data <- centered_ed_data
 final_data$EARN_MDN_4YR <- ((centered_ed_data$EARN_MDN_4YR)^lambda - 1)/lambda
 rm(bc2)
 rm(raw_model_2)
-#rm(centered_ed_data) #don't remove for box cox comparison
 
 bc_model <- lm(
   EARN_MDN_4YR ~ factor(MAIN.x)  + ADM_RATE_ALL + poly(C150_4_WHITE, 2, raw = T) +
@@ -315,7 +307,9 @@ ggplot(vif_df, aes(x = reorder(Predictor, VIF), y = VIF)) +
 
 ```
 
-Here, referring to @tbl-vif, we can see that SAT scores for both math and critical reading do have inflated VIF scores, alongside percentage of students who completed their studies within eight years at their original institution. Given the nature of SAT scores, we suspect that some potential multicollinearity may be occurring due to university selection process, as a natural artifact of the admissions process. However, we do not feel that this is strong enough reason to suspect stronger than usual multicollinearity for these variables. Similarly, for percentage of students completing their studies within eight years, while this will very realistically have overlap with over variables, it also accounts for student graduation rate, which can have a significant impact on median income. As such, we also struggle to remove it, as regardless of overlap with other variables, our subject knowledge tells us that it still adds a reasonable amount explanatory power here.
+Here, referring to @tbl-vif, we can see that SAT scores for both math and critical reading do have inflated VIF scores, alongside percentage of students who completed their studies within eight years at their original institution. Given the nature of SAT scores, we suspect that some potential multicollinearity may be occurring due to university selection process, as a natural artifact of the admissions process. However, we do not feel that this is strong enough reason to suspect stronger than usual multicollinearity for these variables.
+
+Similarly, for percentage of students completing their studies within eight years, while this will very realistically have overlap with over variables, it also accounts directly for student graduation rate, which can have a significant impact on median income. As such, we also struggle to remove it, as regardless of overlap with other variables, our subject knowledge tells us that it still adds a reasonable amount explanatory power here.
 
 # Results
 
@@ -404,14 +398,26 @@ Here, our example has an actual $Y^*$ value of `{r} y_star_example`, and our mod
 
 As seen in @fig-final-diagsnostics-1 through @fig-final-diagsnostics-6, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behavior, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
 
+Looking at the Pearson Residuals plotted against each variable, we can see that there does not appear to be any curvature in the residuals, which suggests that our model has the correct functional relationship. However, there is some heteroscedasticity, which suggests our model does not capture the variance. This suggests we may want to transform some of our predictors. You can also see the predictors with `PS` values that we imputed as zero, such as `DEBT_ALL_STGP_ANY_MEAN` and `DEATH_YR8_RT`.
+
 ```{r}
 #| label: fig-final-diagsnostics
 #| fig-cap: "Diagnostic Plots for the final model."
-# performance::check_model(m_final) # we are getting errors
+# performance::check_model(m_final)
+# We are getting errors, and therefore won't be using this.
 
 plot(m_final)
-car::residualPlots(m_final, tests = F)
+car::residualPlots(m_final, tests = F, ask = FALSE)
 ```
+
+```{r}
+#| label: tab-final-diagnostics
+#| fig-cap: "Diagnostic Statistics for the final model"
+
+car::residualPlots(m_final, plot = F) |> knitr::kable(digits = 3)
+```
+
+After applying curvature tests, we can see that generally, we don't have any need to add a quadratic term for most of our predictors. We have 5 predictors less than $0.05$, which are `ADM_RATE_ALL`, `AVGFACSAL`, `DEBT_ALL_STGP_ANY_MEAN`, `COMP_ORIG_YR8_RT`, and `PELL_COMP_4YR_TRANS_YR8_RT`. However, when referencing the plots, we see very minimal curvature. This is likely due to the large amount of data that we have, that very minimal curvature gives us small p values. Because we cannot visually see any curvature, we will note this, but continue in our analysis, because even though there is a statistical significance, due to the small effect size, there is likely not a practical significance on the statistical relationship. 
 
 # Discussion
 
