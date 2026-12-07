@@ -345,6 +345,8 @@ Where $Y^*$ is our Box-Cox transformed $Y$, and the $X_i^*$s are the centered $X
 
 To interpret the predictors without any interaction terms, and increase in $X_i$ by $1$, will lead to an increase of our transformed outcome variable, $\frac{Y_i^{-.3434}}{-.3434}$ where $Y$ is median earnings of $\beta_i$.
 
+The only two exceptions to this are $X_1$ and $X_{15}$, which are both categorical predictors. For these, we utilize treatment coding. For $X_1$, the base-line effect is $X_1 = 0$, where a non-main campus is reported, and $X_1 = 1$ reports the additional effect for when a main-campus was reported instead. Similarly, for $X_{15}$, the base-line effect is $X_{15} = 0$, where the program did not indicate any information about remote programs. The $X_{15} = 1,2,3$ effects, then, indicate the additional effect if the institution reported no remote programs, at least one remote program, or all remote programs, respectively.
+
 For interaction terms and polynomial terms, it is slightly more complicated. For $X_3$ and $X_6$, as they increase by $1$, the transformed outcome variable increases by $\beta_3 + 2\beta_{3,3}X_3$ and $\beta_6 + 2\beta_{6,6}X_6$
 
 For our two way interaction terms, between $X_i$ and $X_j$, as $X_i$ increases by $1$ for a given $X_j$, our transformed outcome variable increases by $\beta_i + \beta_{ij} X_j$.
@@ -371,13 +373,13 @@ To help describe our model, we will look at what the parameters mean for a speci
 
 - An `AVGFACSAL` value of $7709$, corresponding to $X_8 = 7709$, telling us that at this institution the average faculty member makes $\$7709$ per month. The corresponding $X_8^*$-value here is $X_8^* =-2378.818$.
 
-- A `DEBT_ALL_STGP_ANY_MEAN` value of TODO (Ayden, check how you handled this case... It's an NA value). This corresponding $X_9^*$-value here is $X_9^* = -10196.3$.
+- A `DEBT_ALL_STGP_ANY_MEAN` value which was not reported, and thus is coded as $X_9 = 0$. The corresponding $X_9^*$-value here is $X_9^* = -10196.3$.
 
 - A `DEBT_MDN` value of $15250$, corresponding to $X_{10} = 15250$, telling us that at this institution the average student has, upon entering repayment, $\$15,250$ in debt. The corresponding $X_{10}^*$-value here is $X_{10}^* =-1327.009$.
 
 - A `COMP_ORIG_YR8_RT` value of $0.2873$, corresponding to $X_{11} = 0.2873$, telling us that at this institution $28.73\%$ of students completed within $8$ years with this as their original institution. The corresponding $X_{11}^*$-value here is $X_{11}^* = -0.3149$.
 
-- A `DEATH_YR8_RT` value of TODO: (Ayden, this is another NA, so see how you handled it.). The corresponding $X_{12}^*$-value here is $X_{12}^* = -0.0017$.
+- A `DEATH_YR8_RT` value of which is not reported, and thus coded as $X_{12} = 0$. The corresponding $X_{12}^*$-value here is $X_{12}^* = -0.0017$.
 
 - A `PELL_COMP_4YR_TRANS_YR8_RT` value of $0.0763$, corresponding to $X_{13} = 0.0763$, telling us that $7.63\%$ of students from this institution are Pell Grant recipients who transferred to a from another institution and completed within $8$ years. The corresponding $X_{13}^*$-value here is $X_{13}^* =-0.0084$.
 
@@ -400,7 +402,7 @@ Here, our example has an actual $Y^*$ value of `{r} y_star_example`, and our mod
 
 ## Diagnostics and Robustness
 
-As seen in @fig-final-diagsnostics TODO: This reference isn't rendering properly on my computer, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behavior, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
+As seen in @fig-final-diagsnostics-1 through @fig-final-diagsnostics-6, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behavior, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
 
 ```{r}
 #| label: fig-final-diagsnostics
@@ -408,7 +410,7 @@ As seen in @fig-final-diagsnostics TODO: This reference isn't rendering properly
 # performance::check_model(m_final) # we are getting errors
 
 plot(m_final)
-car::residualPlots(m_final)
+car::residualPlots(m_final, tests = F)
 ```
 
 # Discussion
