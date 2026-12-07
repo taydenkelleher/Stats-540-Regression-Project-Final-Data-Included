@@ -167,14 +167,14 @@ Here, normality of residuals is a very real concern. We suspect this is because 
 #| fig-cap-location: bottom
 
 
-raw_model_2 <- lm(EARN_MDN_4YR~MAIN.x
+raw_model_2 <- lm(EARN_MDN_4YR~factor(MAIN.x)
     + ADM_RATE_ALL + poly(C150_4_WHITE,2, raw = T)
     + (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE,2, raw = T)
     + INEXPFTE
     + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2
     + COMP_ORIG_YR8_RT
     + (DEATH_YR8_RT+PELL_COMP_4YR_TRANS_YR8_RT)^2
-    + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+    + NOPELL_WDRAW_ORIG_YR8_RT + factor(DISTANCE)
     + (SATVRMID + SATMTMID)^2 ,data=centered_ed_data)
 qqnorm(raw_model_2$residuals)
 qqline(raw_model_2$residuals)
@@ -206,11 +206,11 @@ rm(raw_model_2)
 #rm(centered_ed_data) #don't remove for box cox comparison
 
 bc_model <- lm(
-  EARN_MDN_4YR ~ MAIN.x  + ADM_RATE_ALL + poly(C150_4_WHITE, 2, raw = T) +
+  EARN_MDN_4YR ~ factor(MAIN.x)  + ADM_RATE_ALL + poly(C150_4_WHITE, 2, raw = T) +
     (PCIP51 + PCIP52)^2 + poly(UGDS_WHITE, 2, raw = T) + INEXPFTE
   + (AVGFACSAL + DEBT_ALL_STGP_ANY_MEAN + DEBT_MDN)^2 
   + COMP_ORIG_YR8_RT + (DEATH_YR8_RT + PELL_COMP_4YR_TRANS_YR8_RT)^2 
-  + NOPELL_WDRAW_ORIG_YR8_RT + DISTANCE
+  + NOPELL_WDRAW_ORIG_YR8_RT + factor(DISTANCE)
   + (SATVRMID + SATMTMID)^2, data = final_data
 )
 
@@ -249,6 +249,7 @@ plot(bc_model$fitted.values, bc_model$residuals,
 ```
 
 Due to high volume of data points, we do not consider many of the formalized tests. We do, however, note that this data does look mostly homoscedastic, with very few indicators of heteroskedasticity. Due to our large sample size, these very few points of concern (particularly those with residuals which are approximately $-0.04$) are not a cause for alarm.
+
 
 ### Lack of Multicollinearity
 
