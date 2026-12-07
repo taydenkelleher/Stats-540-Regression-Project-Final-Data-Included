@@ -129,17 +129,14 @@ First, we reduced the number of variables by choosing 52 predictors that appeare
 
 From these 52 variables, we created several iterated models using the significant terms. First, we fitted the full simple linear model. R gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping.
 
-We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial F-tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones.
-
-For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white.
-
-`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only two common ones, and include the interaction to approximate influence of other fields. The p-value for the partial F-test for this interaction term is 0.0004809.
 
 We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial F-tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. We did the partial F-tests on the model with an unmodified outcome variable, because it was just for variable selection, and we built off the best performing model from the advanced modeling assignment.
 
 For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. The partial F-test p-value for this polynomial term is $3.394 \cdot 10^{-8}$, performed in the prior report focused on advanced modeling.
 
-We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial F-test had a p-value of $2.2 \cdot 10^{-16}$. It should be mentioned that our dataset is so big, that add 3 variables that are super important, which is what our interactions might be, are likely to still be significant, but because the how small the afformentioned p-value is, we decided to keep it.
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only two common ones, and include the interaction to approximate influence of other fields. The p-value for the partial F-test for this interaction term is 0.0004809.
+
+We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial F-test had a p-value of $2.2 \cdot 10^{-16}$. It should be mentioned that our dataset is so big, that adding 3 interaction terms that have small inpacts on the model, which is what our interactions might be, are likely to still be significant, but because the how small the afformentioned p-value is, we decided to keep it.
 
 One variable we didn't want to get rid of death rate. We thought it was a good catchall for disadvantages in society. We were curious how it interacted with other catchalls for disadvantages in society, so we looked at its interaction with completion rate of people with Pell Grants after transferring to a 4 year institution. The p-value for the partial F-test for this interaction term is $0.000884$.
 
@@ -401,6 +398,8 @@ Here, our example has an actual $Y^*$ value of `{r} y_star_example`, and our mod
 
 As seen in @fig-final-diagsnostics-1 through @fig-final-diagsnostics-6, all of our remedial measures appear to have paid off. Our fitted vs residuals plot appears fairly well-behaved, as does our QQ-plot, as previously discussed. The Scale-Location plot also shows no particularly concerning behavior, and our residuals vs leverage plot similarly shows no items of real concern (although there are one or two high leverage points, as is the nature of such data).
 
+Looking at the Pearson Residuals plotted against each variable, we can see that there does not appear to be any curvature in the residuals, which suggests that our model has the correct functional relationship. However, there is some heteroscedasticity, which suggests our model does not capture the variance. This suggests we may want to transform some of our predictors. You can also see the predictors with `PS` values that we imputed as zero, such as `DEBT_ALL_STGP_ANY_MEAN` and `DEATH_YR8_RT`.
+
 ```{r}
 #| label: fig-final-diagsnostics
 #| fig-cap: "Diagnostic Plots for the final model."
@@ -417,6 +416,8 @@ car::residualPlots(m_final, tests = F, ask = FALSE)
 
 car::residualPlots(m_final, plot = F) |> knitr::kable(digits = 3)
 ```
+
+After applying curvature tests, we can see that generally, we don't have any need to add a quadratic term for most of our predictors. We have 5 predictors less than $0.05$, which are `ADM_RATE_ALL`, `AVGFACSAL`, `DEBT_ALL_STGP_ANY_MEAN`, `COMP_ORIG_YR8_RT`, and `PELL_COMP_4YR_TRANS_YR8_RT`. However, when referencing the plots, we see very minimal curvature. This is likely due to the large amount of data that we have, that very minimal curvature gives us small p values. Because we cannot visually see any curvature, we will note this, but continue in our analysis, because even though there is a statistical significance, due to the small effect size, there is likely not a practical significance on the statistical relationship. 
 
 # Discussion
 
