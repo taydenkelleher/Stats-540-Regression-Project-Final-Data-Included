@@ -125,7 +125,7 @@ Once again, interested reader can find the official data dictionary and document
 
 As stated before, we got our data from the college Scorecard datasets from the US Department of Education. Specifically, we joined the Institution Level data with the Field of Study Data on the `OPEID6`, which is an identifier for institutions. This gave us a large dataset of over 3,000 columns and 200,000 observations. In addition, because different institutions report optional fields differently, many of observations in this combined data-set are largely `NA`, or `NA`-equivalent values.
 
-First, we reduced the number of variables by choosing 52 predictors that appeared to have the most potential as accurate predictors for potential earnings, with the restriction that they cannot all be more than 50 percent `NA` entries. For simplicity, we decided to drop all observations with any `NA` entries. This has the potential to add bias, since schools/departments that do/don't record certain things may have a higher or lower median earning, but we decided it was outside of the scope of the course, and thus did not factor this in.
+First, we reduced the number of variables by choosing 52 predictors that appeared to have the most potential as accurate predictors for potential earnings, with the restriction that they cannot all be more than 50 percent `NA` entries. For simplicity, we decided to drop all observations with any `NA` entries, and code any entries with value `PS` (a specific `NA`-equivalence) as $0$. This has the potential to add bias, since schools/departments that do/don't record certain things may have a higher or lower median earning, but we decided it was outside of the scope of the course, and thus did not factor this in.
 
 From these 52 variables, we created several iterated models using the significant terms. First, we fitted the full simple linear model. R gives us the p-values of each associated $\beta$. The next model started from just using those significant terms. We suspected we were losing predictive power, so we looked at the terms we were dropping.
 
@@ -133,15 +133,13 @@ We expected some of our predictors to have interaction terms, specifically the o
 
 For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white.
 
-`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only two common ones, and include the interaction to approximate influence of other fields.
+`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only two common ones, and include the interaction to approximate influence of other fields. The p-value for the partial F-test for this interaction term is 0.0004809.
 
 We expected some of our predictors to have interaction terms, specifically the ones that give the percentage of different, mutually exclusive things. Note we tested each of these (and more) for significance using partial F-tests training on the rest of the model minus the interaction terms on each of the interaction/polynomial terms compared to the rest of the model, and kept only the significant ones. We did the partial F-tests on the model with an unmodified outcome variable, because it was just for variable selection, and we built off the best performing model from the advanced modeling assignment.
 
 For example, `C150_4_WHITE`, `C150_4_BLACK`, and `C150_4_HISP`, which are the completion rates for white, black, and Hispanic students respectively after $150\%$ of the expected time to graduate a 4 year institution. These terms clearly interact, but our p-values suggested that we drop them. We chose keep the most significant term, then use the `poly` function in the formula to add a polynomial term, to help capture some of suspected nonlinear relationship, while dropping non significant predictors. The same argument was made for `UGDS_WHITE`, which is the share of undergraduate degree seeking students who are white. The partial F-test p-value for this polynomial term is $3.394 \cdot 10^{-8}$, performed in the prior report focused on advanced modeling.
 
-`PCIP51` and `PCIP52` are the percentage of students in health science and business related fields. There were many other fields of study, but in an effort to not deal with over 50 of these types of degrees, we chose to keep only two common ones, and include the interaction to approximate influence of other fields. The p-value for the partial F-test for this interaction term is 0.0004809.
-
-We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial F-test had a p-value of $2.2 \cdot 10^{-16}$. It should be mentioned that our dataset is so big, that add 3 variables that are super important, which is what our interactions might be, are likely to still be significant, but because the smallest p-value we can get is $2.2 \cdot 10^{-16}$, we decided to keep it.
+We suspected that some things that cost money might have interaction terms. We tried to test the interaction between average faculty salary, mean debt per student, and median debt for Average Stafford and Grad PLUS loan debt disbursed at all institutions and the median original amount of the loan principal upon entering repayment per institution. We found that the interaction term between `INEXPFTE` and these terms to be not significant. The partial F-test had a p-value of $2.2 \cdot 10^{-16}$. It should be mentioned that our dataset is so big, that add 3 variables that are super important, which is what our interactions might be, are likely to still be significant, but because the how small the afformentioned p-value is, we decided to keep it.
 
 One variable we didn't want to get rid of death rate. We thought it was a good catchall for disadvantages in society. We were curious how it interacted with other catchalls for disadvantages in society, so we looked at its interaction with completion rate of people with Pell Grants after transferring to a 4 year institution. The p-value for the partial F-test for this interaction term is $0.000884$.
 
@@ -406,10 +404,18 @@ As seen in @fig-final-diagsnostics-1 through @fig-final-diagsnostics-6, all of o
 ```{r}
 #| label: fig-final-diagsnostics
 #| fig-cap: "Diagnostic Plots for the final model."
-# performance::check_model(m_final) # we are getting errors
+# performance::check_model(m_final)
+# We are getting errors, and therefore won't be using this.
 
 plot(m_final)
-car::residualPlots(m_final, tests = F)
+car::residualPlots(m_final, tests = F, ask = FALSE)
+```
+
+```{r}
+#| label: tab-final-diagnostics
+#| fig-cap: "Diagnostic Statistics for the final model"
+
+car::residualPlots(m_final, plot = F) |> knitr::kable(digits = 3)
 ```
 
 # Discussion
